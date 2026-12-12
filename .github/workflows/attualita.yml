@@ -1,0 +1,46 @@
+name: Ecco perché (attualità in giornata)
+# Copia PUBBLICA dei giri programmati di agenti-gemini/.github/workflows/attualita.yml (12/12/2026, emergenza minuti).
+# Codice e dati restano nel repo privato; registro completo in agenti-gemini/registri_motori/, qui solo l'esito.
+on:
+  schedule:
+    - cron: "20 4 * * *"
+    - cron: "30 7 * * *"
+    - cron: "10 6 * * 0"
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: attualita, cancel-in-progress: false }
+jobs:
+  lavoro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Fase
+        id: fase
+        run: |
+          if [ "${{ github.event.schedule }}" = "30 7 * * *" ]; then F=dopo;
+          elif [ "${{ github.event.schedule }}" = "10 6 * * 0" ]; then F=rifornisci;
+          else F=giornaliera; fi
+          echo "fase=$F" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: { path: motori }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - if: steps.fase.outputs.fase != 'dopo'
+        run: pip install -q pillow==11.0.0 && (fc-list | grep -q DejaVuSerif-Bold || sudo apt-get install -y -qq fonts-dejavu-core fonts-dejavu-extra >/dev/null)
+      - name: Esegui (registro nel repo privato)
+        working-directory: ag
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+        run: |
+          set +e
+          python attualita/attualita.py "${{ steps.fase.outputs.fase }}" > /tmp/registro.txt 2>&1
+          esito=$?
+          python ../motori/strumenti/salva_registro.py attualita /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito

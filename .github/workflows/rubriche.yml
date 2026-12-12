@@ -1,0 +1,37 @@
+name: Rubriche automatiche Alloradillo (giro del mattino)
+# Copia PUBBLICA del giro programmato di agenti-gemini/.github/workflows/rubriche.yml (12/12/2026, emergenza minuti):
+# nei repo pubblici i minuti sono gratis. Il CODICE e i DATI restano nel repo privato: qui si scaricano con AGENTI_TOKEN.
+# Il registro completo va nel repo privato (registri_motori/); qui si vede solo l'esito.
+on:
+  schedule:
+    - cron: "20 4 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: rubriche, cancel-in-progress: false }
+jobs:
+  lavoro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow==11.0.0 && (fc-list | grep -q DejaVuSerif-Bold || sudo apt-get install -y -qq fonts-dejavu-core fonts-dejavu-extra >/dev/null)
+      - name: Esegui (registro nel repo privato)
+        working-directory: ag
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+        run: |
+          set +e
+          python rubriche/rubriche.py giornaliera > /tmp/registro.txt 2>&1
+          esito=$?
+          python ../motori/strumenti/salva_registro.py rubriche /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito
