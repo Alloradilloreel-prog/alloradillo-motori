@@ -1,0 +1,34 @@
+name: Libro Tobia – illustrazioni (solo a mano)
+# Copia PUBBLICA di agenti-gemini/.github/workflows/libro_immagini.yml (12/12/2026, emergenza minuti: qui i minuti sono gratis).
+# Nel repo privato il workflow resta SPENTO per decisione di Andrea. Qui parte SOLO a mano, quando Andrea dice sì a una richiesta.
+# Codice, richieste e immagini restano nel repo privato (scaricati e salvati con AGENTI_TOKEN).
+# Serve il segreto GEMINI_IMG_KEY (progetto Google «Libro Tobia immagini», credito prepagato, tetto 40 €).
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: libro-immagini, cancel-in-progress: false }
+jobs:
+  genera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow
+      - name: Genera le illustrazioni richieste
+        working-directory: ag
+        env:
+          GEMINI_IMG_KEY: ${{ secrets.GEMINI_IMG_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python libri/delitti_arte/immagini/genera.py
+      - name: Salva immagini, spesa e stato nel repo privato
+        if: always()
+        working-directory: ag
+        run: |
+          git config user.name "Libro Tobia bot"
+          git config user.email "actions@github.com"
+          git add libri/delitti_arte/immagini
+          git diff --cached --quiet || git commit -m "Libro Tobia: illustrazioni generate (repo pubblico)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
