@@ -1,0 +1,86 @@
+# Copia PUBBLICA (minuti gratis) di Alloradilloreel-prog/reel-alloradillo/.github/workflows/reel_societa_uscite.yml – creata 12/12/2026 dalla chat
+# «riprendi regia documenti cruscotto finanza». Codice e dati restano nel repo privato (scaricato con REEL_TOKEN);
+# parte solo se reel-alloradillo/motori_attivo.txt = «si» (o se lanciata a mano). Registro completo: reel-alloradillo/registri_motori/.
+name: Reel società – uscite approvate
+'on':
+  schedule:
+  - cron: "23 8 * * *"
+  workflow_dispatch: null
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: reel-societa-uscite
+  cancel-in-progress: false
+env:
+  REPO_DATI: Alloradilloreel-prog/reel-alloradillo
+  DATI_TOKEN: ${{ secrets.REEL_TOKEN }}
+  NOME_GIRO: reel_societa_uscite
+  FILE_REEL: cam_musica_auto.yml,cam_pagine.yml,card_instagram.yml,reel_collaudo_quiz.yml,controllo_musica.yml,ecco_perche_ig.yml,ig_reel.yml,kit_viaggio.yml,nuova_linea.yml,reel.yml,reel_frase.yml,reel_quadro.yml,reel_quiz.yml,reel_sfide.yml,reel_societa.yml,reel_societa_uscite.yml,reel_viaggio.yml,rifornisci_quiz.yml,reel_sentinella.yml,sentinella_social.yml
+jobs:
+  interruttore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      attivo: ${{ steps.i.outputs.attivo }}
+    steps:
+    - id: i
+      env:
+        T: ${{ secrets.REEL_TOKEN }}
+      run: |
+        if [ -z "$T" ]; then echo "attivo=no" >> $GITHUB_OUTPUT; echo "manca REEL_TOKEN"; exit 0; fi
+        v=$(curl -sf -H "Authorization: Bearer $T" -H "Accept: application/vnd.github.raw" https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/motori_attivo.txt | tr -d '[:space:]' || true)
+        if [ "$v" = "si" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then echo "attivo=si" >> $GITHUB_OUTPUT; else echo "attivo=no" >> $GITHUB_OUTPUT; fi
+        echo "interruttore: ${v:-assente}"
+  uscite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - name: Registro privato (nel pubblico solo l'esito)
+      run: |
+        cat > /tmp/esegui.sh <<'FINE'
+        bash --noprofile --norc -eo pipefail "$1" >> /tmp/registro.txt 2>&1; rc=$?
+        echo "esito: $rc"; exit $rc
+        FINE
+        touch /tmp/registro.txt
+    - uses: actions/checkout@v4
+      with:
+        repository: Alloradilloreel-prog/reel-alloradillo
+        token: ${{ secrets.REEL_TOKEN }}
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Programma le uscite di oggi
+      env:
+        FB_TOKEN: ${{ secrets.FB_TOKEN }}
+      run: python reel_societa/pubblica_uscite.py
+      shell: bash /tmp/esegui.sh {0}
+    - name: Salva l'esito
+      run: |
+        git config user.name "reel-bot"
+        git config user.email "reel-bot@users.noreply.github.com"
+        git add reel_societa/uscite.json
+        git diff --cached --quiet && exit 0
+        git commit -m "Reel società: uscite $(date +%F)"
+        for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      shell: bash /tmp/esegui.sh {0}
+    - name: Salva il registro nel repo privato
+      if: always()
+      run: |
+        python3 - "$NOME_GIRO" <<'FINE'
+        import base64, datetime, json, os, sys, urllib.request
+        ora = datetime.datetime.utcnow().strftime('%Y-%m-%d_%H%M%S')
+        dati = open('/tmp/registro.txt', 'rb').read()[-900000:] if os.path.exists('/tmp/registro.txt') else b''
+        if not dati: sys.exit(0)
+        p = f'registri_motori/{ora[:7]}/{ora}_{sys.argv[1]}.txt'
+        req = urllib.request.Request(f'https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/{p}', method='PUT',
+          data=json.dumps({'message': f'[auto] registro motori {sys.argv[1]} {ora}', 'content': base64.b64encode(dati).decode()}).encode(),
+          headers={'Authorization': 'Bearer ' + os.environ['DATI_TOKEN'], 'Accept': 'application/vnd.github+json'})
+        try:
+          urllib.request.urlopen(req, timeout=60); print('registro salvato nel repo privato')
+        except Exception as e:
+          print('registro non salvato:', type(e).__name__)
+        FINE
+    needs:
+    - interruttore
+    if: needs.interruttore.outputs.attivo == 'si'

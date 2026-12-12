@@ -1,0 +1,154 @@
+# Copia PUBBLICA (minuti gratis) di Alloradilloreel-prog/reel-alloradillo/.github/workflows/reel_sfide.yml – creata 12/12/2026 dalla chat
+# «riprendi regia documenti cruscotto finanza». Codice e dati restano nel repo privato (scaricato con REEL_TOKEN);
+# parte solo se reel-alloradillo/motori_attivo.txt = «si» (o se lanciata a mano). Registro completo: reel-alloradillo/registri_motori/.
+name: Reel «Le 12 sfide delle feste»
+'on':
+  schedule:
+  - cron: "53 6 26-31 12 *"
+  - cron: "53 6 1-7 1 *"
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: Solo anteprime (crea i video come Artifact e i fotogrammi in prove/sfide/, NON pubblica)
+        type: boolean
+        default: true
+      n:
+        description: 'Con prova: quali sfide (es. 2,8,12 oppure tutte)'
+        required: false
+        default: tutte
+permissions:
+  contents: read
+  actions: write
+concurrency: stato-repo
+env:
+  REPO_DATI: Alloradilloreel-prog/reel-alloradillo
+  DATI_TOKEN: ${{ secrets.REEL_TOKEN }}
+  NOME_GIRO: reel_sfide
+  FILE_REEL: cam_musica_auto.yml,cam_pagine.yml,card_instagram.yml,reel_collaudo_quiz.yml,controllo_musica.yml,ecco_perche_ig.yml,ig_reel.yml,kit_viaggio.yml,nuova_linea.yml,reel.yml,reel_frase.yml,reel_quadro.yml,reel_quiz.yml,reel_sfide.yml,reel_societa.yml,reel_societa_uscite.yml,reel_viaggio.yml,rifornisci_quiz.yml,reel_sentinella.yml,sentinella_social.yml
+jobs:
+  interruttore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      attivo: ${{ steps.i.outputs.attivo }}
+    steps:
+    - id: i
+      env:
+        T: ${{ secrets.REEL_TOKEN }}
+      run: |
+        if [ -z "$T" ]; then echo "attivo=no" >> $GITHUB_OUTPUT; echo "manca REEL_TOKEN"; exit 0; fi
+        v=$(curl -sf -H "Authorization: Bearer $T" -H "Accept: application/vnd.github.raw" https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/motori_attivo.txt | tr -d '[:space:]' || true)
+        if [ "$v" = "si" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then echo "attivo=si" >> $GITHUB_OUTPUT; else echo "attivo=no" >> $GITHUB_OUTPUT; fi
+        echo "interruttore: ${v:-assente}"
+  sfida:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+    - name: Registro privato (nel pubblico solo l'esito)
+      run: |
+        cat > /tmp/esegui.sh <<'FINE'
+        bash --noprofile --norc -eo pipefail "$1" >> /tmp/registro.txt 2>&1; rc=$?
+        echo "esito: $rc"; exit $rc
+        FINE
+        touch /tmp/registro.txt
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        repository: Alloradilloreel-prog/reel-alloradillo
+        token: ${{ secrets.REEL_TOKEN }}
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Che sfida c'è oggi?
+      id: oggi
+      run: |
+        echo "n=$(python genera_sfide.py oggi)" >> "$GITHUB_OUTPUT"
+        echo "giorno=$(TZ=Europe/Rome date +%F)" >> "$GITHUB_OUTPUT"
+      shell: bash /tmp/esegui.sh {0}
+    - name: ffmpeg (veloce)
+      if: ${{ inputs.prova || steps.oggi.outputs.n != '' }}
+      uses: FedericoCarboni/setup-ffmpeg@v3
+      continue-on-error: true
+    - name: Strumenti
+      if: ${{ inputs.prova || steps.oggi.outputs.n != '' }}
+      timeout-minutes: 10
+      run: |
+        which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+        pip install numpy pillow
+      shell: bash /tmp/esegui.sh {0}
+    - name: Crea la sfida
+      if: ${{ !inputs.prova && steps.oggi.outputs.n != '' }}
+      run: python genera_sfide.py --uscita out
+      shell: bash /tmp/esegui.sh {0}
+    - name: Pubblica su Facebook (19:00 Roma)
+      if: ${{ !inputs.prova && steps.oggi.outputs.n != '' }}
+      env:
+        FB_TOKEN: ${{ secrets.FB_TOKEN }}
+      run: |
+        PAGINE=$(python -c "import json;print(' '.join(json.load(open('out/info.json'))['pagine']))")
+        python pubblica_fb.py out/reel.mp4 out/didascalie.json $PAGINE --alle 19:00
+        python genera_sfide.py registra --info out/info.json
+      shell: bash /tmp/esegui.sh {0}
+    - uses: actions/upload-artifact@v4
+      if: ${{ !inputs.prova && steps.oggi.outputs.n != '' }}
+      with:
+        name: reel-sfida
+        path: out/
+    - name: In coda per Instagram (oggi alle 19:00)
+      if: ${{ !inputs.prova && steps.oggi.outputs.n != '' }}
+      run: python ig_reel.py metti --run "${{ github.run_id }}" --artifact reel-sfida --tipo sfida
+      shell: bash /tmp/esegui.sh {0}
+    - name: Lettori delle feste (bozza)
+      if: ${{ !inputs.prova && steps.oggi.outputs.giorno == '2027-01-07' }}
+      env:
+        FB_TOKEN: ${{ secrets.FB_TOKEN }}
+        IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      run: python genera_sfide.py lettori
+      shell: bash /tmp/esegui.sh {0}
+    - name: Anteprime
+      if: ${{ inputs.prova }}
+      run: |
+        mkdir -p prove/sfide
+        L="${{ inputs.n }}"; [ "$L" = "tutte" ] || [ -z "$L" ] && L="1 2 3 4 5 6 7 8 9 10 11 12"; L="${L//,/ }"
+        for n in $L; do
+          python genera_sfide.py --n "$n" --uscita "anteprime/sfida_$n" --prova
+          cp "anteprime/sfida_$n/didascalie.json" "prove/sfide/sfida_${n}_didascalie.json"
+          cp "anteprime/sfida_$n/info.json" "prove/sfide/sfida_${n}_info.json"
+          ffmpeg -v error -y -i "anteprime/sfida_$n/reel.mp4" -vf "fps=1/1.5,scale=270:-1,tile=6x2" -frames:v 1 "prove/sfide/sfida_${n}_fotogrammi.png"
+        done
+      shell: bash /tmp/esegui.sh {0}
+    - uses: actions/upload-artifact@v4
+      if: ${{ inputs.prova }}
+      with:
+        name: anteprime-sfide
+        path: anteprime/
+    - name: Salva lo stato
+      if: ${{ always() && (inputs.prova || steps.oggi.outputs.n != '' || steps.oggi.outputs.giorno == '2027-01-07') }}
+      run: |
+        git config user.name "reel-bot"
+        git config user.email "reel-bot@users.noreply.github.com"
+        for f in registro_sfide.json ig_coda.json registro_musica.txt brani/analisi.json lettori_feste.txt prove/sfide/; do [ -e "$f" ] && git add "$f" || true; done
+        git diff --cached --quiet && exit 0
+        git commit -m "Sfide delle feste: stato $(TZ=Europe/Rome date +%F)"
+        for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+      shell: bash /tmp/esegui.sh {0}
+    - name: Salva il registro nel repo privato
+      if: always()
+      run: |
+        python3 - "$NOME_GIRO" <<'FINE'
+        import base64, datetime, json, os, sys, urllib.request
+        ora = datetime.datetime.utcnow().strftime('%Y-%m-%d_%H%M%S')
+        dati = open('/tmp/registro.txt', 'rb').read()[-900000:] if os.path.exists('/tmp/registro.txt') else b''
+        if not dati: sys.exit(0)
+        p = f'registri_motori/{ora[:7]}/{ora}_{sys.argv[1]}.txt'
+        req = urllib.request.Request(f'https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/{p}', method='PUT',
+          data=json.dumps({'message': f'[auto] registro motori {sys.argv[1]} {ora}', 'content': base64.b64encode(dati).decode()}).encode(),
+          headers={'Authorization': 'Bearer ' + os.environ['DATI_TOKEN'], 'Accept': 'application/vnd.github+json'})
+        try:
+          urllib.request.urlopen(req, timeout=60); print('registro salvato nel repo privato')
+        except Exception as e:
+          print('registro non salvato:', type(e).__name__)
+        FINE
+    needs:
+    - interruttore
+    if: needs.interruttore.outputs.attivo == 'si'

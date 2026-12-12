@@ -1,0 +1,178 @@
+# Copia PUBBLICA (minuti gratis) di Alloradilloreel-prog/reel-alloradillo/.github/workflows/reel_quadro.yml – creata 12/12/2026 dalla chat
+# «riprendi regia documenti cruscotto finanza». Codice e dati restano nel repo privato (scaricato con REEL_TOKEN);
+# parte solo se reel-alloradillo/motori_attivo.txt = «si» (o se lanciata a mano). Registro completo: reel-alloradillo/registri_motori/.
+name: Reel «Indovina il quadro»
+'on':
+  schedule:
+  - cron: "37 7 * * 6"
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: Solo anteprima (crea il video in prove/, NON pubblica)
+        type: boolean
+        default: true
+      subito:
+        description: Pubblica subito invece che alle 19:00
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: write
+concurrency: stato-repo
+env:
+  REPO_DATI: Alloradilloreel-prog/reel-alloradillo
+  DATI_TOKEN: ${{ secrets.REEL_TOKEN }}
+  NOME_GIRO: reel_quadro
+  FILE_REEL: cam_musica_auto.yml,cam_pagine.yml,card_instagram.yml,reel_collaudo_quiz.yml,controllo_musica.yml,ecco_perche_ig.yml,ig_reel.yml,kit_viaggio.yml,nuova_linea.yml,reel.yml,reel_frase.yml,reel_quadro.yml,reel_quiz.yml,reel_sfide.yml,reel_societa.yml,reel_societa_uscite.yml,reel_viaggio.yml,rifornisci_quiz.yml,reel_sentinella.yml,sentinella_social.yml
+jobs:
+  interruttore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      attivo: ${{ steps.i.outputs.attivo }}
+    steps:
+    - id: i
+      env:
+        T: ${{ secrets.REEL_TOKEN }}
+      run: |
+        if [ -z "$T" ]; then echo "attivo=no" >> $GITHUB_OUTPUT; echo "manca REEL_TOKEN"; exit 0; fi
+        v=$(curl -sf -H "Authorization: Bearer $T" -H "Accept: application/vnd.github.raw" https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/motori_attivo.txt | tr -d '[:space:]' || true)
+        if [ "$v" = "si" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then echo "attivo=si" >> $GITHUB_OUTPUT; else echo "attivo=no" >> $GITHUB_OUTPUT; fi
+        echo "interruttore: ${v:-assente}"
+  feste:
+    runs-on: ubuntu-latest
+    outputs:
+      salta: ${{ steps.c.outputs.salta }}
+    steps:
+    - name: Registro privato (nel pubblico solo l'esito)
+      run: |
+        cat > /tmp/esegui.sh <<'FINE'
+        bash --noprofile --norc -eo pipefail "$1" >> /tmp/registro.txt 2>&1; rc=$?
+        echo "esito: $rc"; exit $rc
+        FINE
+        touch /tmp/registro.txt
+    - id: c
+      run: |
+        D=$(TZ=Europe/Rome date +%F)
+        if [ "${{ github.event_name }}" = "schedule" ] && [[ "$D" > "2026-12-25" ]] && [[ "$D" < "2027-01-07" ]]; then
+          echo "salta=true" >> "$GITHUB_OUTPUT"; echo "Feste: oggi esce la sfida al posto di questo reel"
+        fi
+      shell: bash /tmp/esegui.sh {0}
+    - name: Salva il registro nel repo privato
+      if: always()
+      run: |
+        python3 - "$NOME_GIRO" <<'FINE'
+        import base64, datetime, json, os, sys, urllib.request
+        ora = datetime.datetime.utcnow().strftime('%Y-%m-%d_%H%M%S')
+        dati = open('/tmp/registro.txt', 'rb').read()[-900000:] if os.path.exists('/tmp/registro.txt') else b''
+        if not dati: sys.exit(0)
+        p = f'registri_motori/{ora[:7]}/{ora}_{sys.argv[1]}.txt'
+        req = urllib.request.Request(f'https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/{p}', method='PUT',
+          data=json.dumps({'message': f'[auto] registro motori {sys.argv[1]} {ora}', 'content': base64.b64encode(dati).decode()}).encode(),
+          headers={'Authorization': 'Bearer ' + os.environ['DATI_TOKEN'], 'Accept': 'application/vnd.github+json'})
+        try:
+          urllib.request.urlopen(req, timeout=60); print('registro salvato nel repo privato')
+        except Exception as e:
+          print('registro non salvato:', type(e).__name__)
+        FINE
+    needs:
+    - interruttore
+    if: needs.interruttore.outputs.attivo == 'si'
+  reel:
+    needs:
+    - interruttore
+    - feste
+    if: needs.interruttore.outputs.attivo == 'si' && (needs.feste.outputs.salta != 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+    - name: Registro privato (nel pubblico solo l'esito)
+      run: |
+        cat > /tmp/esegui.sh <<'FINE'
+        bash --noprofile --norc -eo pipefail "$1" >> /tmp/registro.txt 2>&1; rc=$?
+        echo "esito: $rc"; exit $rc
+        FINE
+        touch /tmp/registro.txt
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        repository: Alloradilloreel-prog/reel-alloradillo
+        token: ${{ secrets.REEL_TOKEN }}
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: ffmpeg (veloce)
+      uses: FedericoCarboni/setup-ffmpeg@v3
+      continue-on-error: true
+    - name: Strumenti
+      timeout-minutes: 10
+      run: |
+        which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+        pip install numpy pillow
+      shell: bash /tmp/esegui.sh {0}
+    - name: Crea il reel
+      run: python genera_quadro.py --uscita out ${{ inputs.prova && '--prova' || '' }}
+      shell: bash /tmp/esegui.sh {0}
+    - name: Pubblica (19:00 Roma)
+      if: ${{ !inputs.prova }}
+      env:
+        FB_TOKEN: ${{ secrets.FB_TOKEN }}
+      run: |
+        PAGINE=$(python -c "import json;print(' '.join(json.load(open('out/info.json'))['pagine']))")
+        python pubblica_fb.py out/reel.mp4 out/didascalie.json $PAGINE --alle 19:00 ${{ inputs.subito && '--subito' || '' }}
+        python - <<'PY'
+        import json, datetime
+        i = json.load(open("out/info.json")); e = json.load(open("esiti_pubblicazione.json"))
+        ok = ",".join(x["pagina"] + ("✓" if x["ok"] else "✗") for x in e)
+        open("registro_quadro.txt", "a").write(f"{datetime.date.today()}\t{i['titolo']}\t{i['risposta']}\t{i.get('brano','')}\t{ok}\n")
+        PY
+      shell: bash /tmp/esegui.sh {0}
+    - name: Anteprima in prove/
+      if: ${{ inputs.prova }}
+      run: |
+        mkdir -p prove
+        cp out/reel.mp4 prove/anteprima_quadro.mp4
+        cp out/didascalie.json prove/anteprima_quadro_didascalie.json
+        cp out/info.json prove/anteprima_quadro_info.json
+        ffmpeg -v error -y -i out/reel.mp4 -vf "fps=1/1.5,scale=270:-1,tile=6x2" -frames:v 1 prove/anteprima_quadro_fotogrammi.png
+        ffmpeg -v error -y -i out/reel.mp4 -filter_complex "showwavespic=s=1600x240:colors=0x3a7a52" -frames:v 1 prove/anteprima_quadro_audio.png
+      shell: bash /tmp/esegui.sh {0}
+    - name: Verifica pubblicazione (bozza privata, cancellata subito)
+      if: ${{ inputs.prova }}
+      env:
+        FB_TOKEN: ${{ secrets.FB_TOKEN }}
+      run: |
+        PAGINE=$(python -c "import json;print(' '.join(json.load(open('out/info.json'))['pagine']))")
+        python pubblica_fb.py out/reel.mp4 out/didascalie.json $PAGINE --bozza || true
+        cp esiti_pubblicazione.json prove/anteprima_quadro_esiti.json || true
+      shell: bash /tmp/esegui.sh {0}
+    - uses: actions/upload-artifact@v4
+      with:
+        name: reel-quadro
+        path: out/
+    - name: Salva lo stato
+      run: |
+        git config user.name "reel-bot"
+        git config user.email "reel-bot@users.noreply.github.com"
+        for f in usati_quadri.json registro_quadro.txt registro_musica.txt brani/analisi.json prove/; do [ -e "$f" ] && git add "$f" || true; done
+        git diff --cached --quiet && exit 0
+        git commit -m "Reel quadro: stato $(date +%F)"
+        for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+      shell: bash /tmp/esegui.sh {0}
+    - name: Salva il registro nel repo privato
+      if: always()
+      run: |
+        python3 - "$NOME_GIRO" <<'FINE'
+        import base64, datetime, json, os, sys, urllib.request
+        ora = datetime.datetime.utcnow().strftime('%Y-%m-%d_%H%M%S')
+        dati = open('/tmp/registro.txt', 'rb').read()[-900000:] if os.path.exists('/tmp/registro.txt') else b''
+        if not dati: sys.exit(0)
+        p = f'registri_motori/{ora[:7]}/{ora}_{sys.argv[1]}.txt'
+        req = urllib.request.Request(f'https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/{p}', method='PUT',
+          data=json.dumps({'message': f'[auto] registro motori {sys.argv[1]} {ora}', 'content': base64.b64encode(dati).decode()}).encode(),
+          headers={'Authorization': 'Bearer ' + os.environ['DATI_TOKEN'], 'Accept': 'application/vnd.github+json'})
+        try:
+          urllib.request.urlopen(req, timeout=60); print('registro salvato nel repo privato')
+        except Exception as e:
+          print('registro non salvato:', type(e).__name__)
+        FINE
