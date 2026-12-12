@@ -1,0 +1,26 @@
+name: Verifica segreti (solo esito, nessun valore stampato)
+on:
+  push:
+    paths: [".github/workflows/verifica.yml"]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: README.md }
+      - name: Controlli
+        env:
+          K: ${{ secrets.GEMINI_API_KEY }}
+          U: ${{ secrets.WP_USER }}
+          P: ${{ secrets.WP_APP_PASSWORD }}
+        run: |
+          echo "AGENTI_TOKEN: OK (repo privato scaricato)"
+          c=$(curl -s -o /dev/null -w '%{http_code}' -H "x-goog-api-key: $K" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1")
+          echo "GEMINI_API_KEY: risposta $c (200 = giusta)"
+          if [ -n "$U" ] && [ -n "$P" ]; then
+            w=$(curl -s -o /dev/null -w '%{http_code}' -u "$U:$P" "https://www.alloradillo.com/wp-json/wp/v2/users/me")
+            echo "WORDPRESS: risposta $w (200 = giusta)"
+          else echo "WORDPRESS: segreti WP_USER / WP_APP_PASSWORD ancora mancanti"; fi
