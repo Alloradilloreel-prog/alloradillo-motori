@@ -45,7 +45,7 @@ jobs:
           AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
         run: |
           set +e
-          python3 motori/strumenti/postino.py esegui "$GITHUB_WORKSPACE/ag" > /tmp/registro.txt 2>&1
+          python3 -u motori/strumenti/postino.py esegui "$GITHUB_WORKSPACE/ag" > /tmp/registro.txt 2>&1
           esito=$?
           python3 motori/strumenti/salva_registro.py postino /tmp/registro.txt || echo "registro non salvato"
           echo "esito: $esito"
