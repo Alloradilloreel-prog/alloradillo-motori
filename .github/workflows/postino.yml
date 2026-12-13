@@ -1,0 +1,52 @@
+name: Postino (lavori a richiesta delle fabbriche)
+# 13/12/2026. Ogni 30 minuti guarda nel repo PRIVATO agenti-gemini se ci sono lavori nuovi per
+# coerenza immagini, motore (coda), pagine autore e richieste (vedi strumenti/postino.py e agenti-gemini/motori_comandi/LEGGIMI.md)
+# e li esegue qui (minuti gratis), salvando i risultati nel privato. Niente di nuovo = giro di pochi secondi.
+# Registro completo nel privato (registri_motori/); qui solo numeri ed esito.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      secco:
+        description: "1 = solo controllo, non esegue nulla e non scrive segnalibri"
+        required: false
+        default: "0"
+permissions: {}
+concurrency: { group: rubriche, cancel-in-progress: false }
+jobs:
+  giro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - name: Ci sono lavori nuovi?
+        id: c
+        env:
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          SECCO: ${{ inputs.secco }}
+        run: |
+          if [ "$SECCO" = "1" ]; then python3 motori/strumenti/postino.py controlla --secco; else python3 motori/strumenti/postino.py controlla; fi
+      - if: steps.c.outputs.lavori != '0'
+        uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - if: steps.c.outputs.lavori != '0'
+        uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - if: steps.c.outputs.lavori != '0'
+        run: pip install -q pillow==11.0.0 && (fc-list | grep -q DejaVuSerif-Bold || sudo apt-get install -y -qq fonts-dejavu-core fonts-dejavu-extra >/dev/null)
+      - name: Esegui (registro nel repo privato)
+        if: steps.c.outputs.lavori != '0'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+        run: |
+          set +e
+          python3 motori/strumenti/postino.py esegui "$GITHUB_WORKSPACE/ag" > /tmp/registro.txt 2>&1
+          esito=$?
+          python3 motori/strumenti/salva_registro.py postino /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito
