@@ -7,6 +7,11 @@ on:
     - cron: "30 7 * * *"
     - cron: "10 6 * * 0"
   workflow_dispatch:
+    inputs:
+      fase:
+        description: "solo per i giri mancati (sentinella): giornaliera | dopo | rifornisci (vuoto = giornaliera)"
+        required: false
+        default: ""
 permissions: {}
 concurrency: { group: attualita, cancel-in-progress: false }
 jobs:
@@ -17,7 +22,9 @@ jobs:
       - name: Fase
         id: fase
         run: |
-          if [ "${{ github.event.schedule }}" = "30 7 * * *" ]; then F=dopo;
+          case "${{ inputs.fase }}" in ""|giornaliera|dopo|rifornisci) ;; *) echo "fase non ammessa"; exit 1;; esac
+          if [ -n "${{ inputs.fase }}" ]; then F="${{ inputs.fase }}";
+          elif [ "${{ github.event.schedule }}" = "30 7 * * *" ]; then F=dopo;
           elif [ "${{ github.event.schedule }}" = "10 6 * * 0" ]; then F=rifornisci;
           else F=giornaliera; fi
           echo "fase=$F" >> "$GITHUB_OUTPUT"

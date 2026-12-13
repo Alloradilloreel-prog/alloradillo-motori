@@ -1,0 +1,61 @@
+name: Allora, di' la tua! (giri programmati)
+# Copia PUBBLICA dei giri programmati di agenti-gemini/.github/workflows/dilatua.yml (13/12/2026, minuti gratis).
+# Mercoledì 06:15 prepara; venerdì 12:35 e 14:35 pubblica (lo script agisce solo dopo le 12:25 di Roma); lunedì 12:40 risultati.
+# Nel privato restano il push delle bozze (applica) e l'avvio a mano. Registro nel repo privato; qui solo l'esito.
+on:
+  schedule:
+    - cron: "15 5 * * 3"            # mercoledì: prepara
+    - cron: "35 11,13 * * 5"        # venerdì: pubblica
+    - cron: "40 11 * * 1"           # lunedì: risultati, battito, banca
+  workflow_dispatch:
+    inputs:
+      fase:
+        description: "solo per i giri mancati (sentinella): prepara | lunedi (vuoto = come da orario)"
+        required: false
+        default: ""
+permissions: {}
+concurrency: { group: dilatua, cancel-in-progress: false }
+jobs:
+  lavoro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Fase
+        id: fase
+        run: |
+          if [ -n "${{ inputs.fase }}" ]; then F="${{ inputs.fase }}";
+          elif [ "${{ github.event.schedule }}" = "15 5 * * 3" ]; then F=prepara;
+          elif [ "${{ github.event.schedule }}" = "40 11 * * 1" ]; then F=lunedi;
+          elif [ "${{ github.event.schedule }}" = "35 11,13 * * 5" ]; then F=pubblica;
+          else echo "avvio a mano senza fase: niente da fare"; F=nessuna; fi
+          case "$F" in prepara|lunedi|pubblica|nessuna) ;; *) echo "fase non ammessa"; exit 1;; esac
+          echo "fase=$F" >> "$GITHUB_OUTPUT"
+      - if: steps.fase.outputs.fase != 'nessuna'
+        uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - if: steps.fase.outputs.fase != 'nessuna'
+        uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - if: steps.fase.outputs.fase != 'nessuna'
+        uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - if: steps.fase.outputs.fase != 'nessuna'
+        run: pip install -q pillow==11.0.0 && (fc-list | grep -q DejaVuSerif-Bold || sudo apt-get install -y -qq fonts-dejavu-core fonts-dejavu-extra >/dev/null)
+      - name: Esegui (registro nel repo privato)
+        if: steps.fase.outputs.fase != 'nessuna'
+        working-directory: ag
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          FORZA: "0"
+        run: |
+          set +e
+          export GITHUB_REPOSITORY=Alloradilloreel-prog/agenti-gemini
+          python dilatua/dilatua.py "${{ steps.fase.outputs.fase }}" > /tmp/registro.txt 2>&1
+          esito=$?
+          python ../motori/strumenti/salva_registro.py dilatua /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito

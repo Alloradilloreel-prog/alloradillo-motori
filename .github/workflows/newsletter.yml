@@ -1,0 +1,47 @@
+name: Newsletter (numero del sabato)
+# Copia PUBBLICA del giro programmato di agenti-gemini/.github/workflows/newsletter.yml (13/12/2026, minuti gratis).
+# Sabato 11:17 Roma compone il numero della domenica dopo; salva nel repo privato e apre l'avviso (issue) nel repo PRIVATO.
+# Nessun testo della newsletter in questo registro pubblico: solo l'esito.
+on:
+  schedule:
+    - cron: "17 10 * * 6"
+permissions: {}
+concurrency: { group: newsletter, cancel-in-progress: false }
+jobs:
+  numero:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Componi, salva, avvisa (registro nel repo privato)
+        working-directory: ag
+        env:
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          GH_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+        run: |
+          set +e
+          {
+            python newsletter/componi.py > /tmp/esito.txt 2>&1
+            esito=$?
+            cat /tmp/esito.txt
+            git config user.name "fabbrica-newsletter"
+            git config user.email "fabbrica-newsletter@users.noreply.github.com"
+            git add newsletter/numeri newsletter/stato.json
+            git commit -m "[auto] newsletter: $(tail -1 /tmp/esito.txt | cut -c1-120)" || echo "niente da salvare"
+            git pull --rebase && git push
+            F=$(ls -t newsletter/numeri/*.txt | head -1)
+            { tail -1 /tmp/esito.txt; echo; cat "$F"; echo; echo "Anteprima: ${F%.txt}.html"; } > /tmp/corpo.md
+            gh issue create -R Alloradilloreel-prog/agenti-gemini --title "Allora, leggi! – $(tail -1 /tmp/esito.txt | cut -c1-80)" --body-file /tmp/corpo.md || true
+            echo "ESITO $esito"
+          } > /tmp/registro.txt 2>&1
+          esito=$(grep -o "^ESITO [0-9]*" /tmp/registro.txt | tail -1 | cut -d' ' -f2); esito=${esito:-1}
+          python ../motori/strumenti/salva_registro.py newsletter /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito

@@ -1,0 +1,58 @@
+name: Sentinella Alloradillo (agenti-gemini)
+# Copia PUBBLICA del giro programmato di agenti-gemini/.github/workflows/sentinella.yml (13/12/2026, minuti gratis).
+# Controlla i giri dei workflow di agenti-gemini che ORA girano qui (rubriche, attualita, dilatua, …): ripete i falliti,
+# lancia i mancati; controlla il sito; rapporto e avvisi nelle issue del repo PRIVATO. Qui solo l'esito.
+on:
+  schedule:
+    - cron: "47 5 * * *"
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: "1 = controlla e scrive il rapporto senza riparare né avvisare"
+        required: false
+        default: "0"
+permissions:
+  actions: write
+  contents: read
+concurrency: { group: ag-sentinella, cancel-in-progress: false }
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with:
+          repository: Alloradilloreel-prog/agenti-gemini
+          token: ${{ secrets.AGENTI_TOKEN }}
+          path: ag
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            sentinella
+            rubriche/regole.json
+            dilatua/banca
+            dilatua/archivio.json
+            attualita/regole.json
+            attualita/stato.json
+            attualita/banca
+      - name: Controlla e ripara (registro nel repo privato)
+        working-directory: ag
+        env:
+          GITHUB_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          GIRI_TOKEN: ${{ github.token }}
+          REPO_GIRI: ${{ github.repository }}
+          WF_SORVEGLIATI: "rubriche.yml,attualita.yml,dilatua.yml,controllo_testi.yml,aggiornamenti_programmati.yml,newsletter.yml,collaudo_quiz.yml,rifornisci_parole.yml"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          PROVA: ${{ inputs.prova }}
+        run: |
+          set +e
+          export GITHUB_REPOSITORY=Alloradilloreel-prog/agenti-gemini
+          python3 sentinella/sentinella.py > /tmp/registro.txt 2>&1
+          esito=$?
+          python3 ../motori/strumenti/salva_registro.py sentinella /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito

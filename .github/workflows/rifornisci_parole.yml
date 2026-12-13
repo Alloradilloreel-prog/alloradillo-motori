@@ -1,0 +1,52 @@
+name: Rifornimento «Parole senza frontiere» (giro mensile)
+# Copia PUBBLICA del giro programmato di agenti-gemini/.github/workflows/rifornisci_parole.yml (13/12/2026, minuti gratis).
+# Giorno 1 del mese 05:37 Roma, salta gennaio (emergenza minuti 12/12). Lavora solo se la scorta scende sotto 3 mesi.
+# Salva nel repo privato; registro nel repo privato; qui solo l'esito.
+on:
+  schedule:
+    - cron: "37 4 1 2-12 *"
+permissions: {}
+concurrency: { group: viaggio-parole, cancel-in-progress: false }
+jobs:
+  rifornisci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Rifornimento, pagina, salvataggio (registro nel repo privato)
+        working-directory: ag
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+        run: |
+          set +e
+          {
+            cd parole
+            : > /tmp/uscite.txt
+            GITHUB_OUTPUT=/tmp/uscite.txt python rifornisci_parole.py --forza 0
+            esito=$?
+            nuove=$(grep -o "^nuove=.*" /tmp/uscite.txt | tail -1 | cut -d= -f2)
+            if [ $esito = 0 ] && [ -n "$nuove" ] && [ "$nuove" != "0" ]; then
+              python costruisci_pagina.py && python pubblica_pagina.py || esito=1
+            fi
+            cd ..
+            git config user.name "rifornimento-parole"
+            git config user.email "actions@github.com"
+            git add parole/parole_mondo.json parole/candidati_parole.json parole/rifornimento_parole.log parole/prova_rifornimento.json 2>/dev/null || true
+            if ! git diff --cached --quiet; then
+              git commit -m "Rifornimento parole $(date +%F)"
+              for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+            fi
+            echo "ESITO $esito"
+          } > /tmp/registro.txt 2>&1
+          esito=$(grep -o "^ESITO [0-9]*" /tmp/registro.txt | tail -1 | cut -d' ' -f2); esito=${esito:-1}
+          python ../motori/strumenti/salva_registro.py rifornisci_parole /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito

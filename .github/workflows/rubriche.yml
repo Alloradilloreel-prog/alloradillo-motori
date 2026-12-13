@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "20 4 * * *"
   workflow_dispatch:
+    inputs:
+      fase:
+        description: "solo per i giri mancati (sentinella): giornaliera (unica fase ammessa qui)"
+        required: false
+        default: "giornaliera"
 permissions: {}
 concurrency: { group: rubriche, cancel-in-progress: false }
 jobs:

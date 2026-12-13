@@ -1,0 +1,39 @@
+name: Aggiornamenti programmati (articoli già pubblicati)
+# Copia PUBBLICA del giro programmato di agenti-gemini/.github/workflows/aggiornamenti_programmati.yml (13/12/2026, minuti gratis).
+# Giovedì 11:02 Roma: applica gli aggiornamenti scaduti in rubriche/fabbrica_contenuti/programmati/ e salva nel repo privato.
+on:
+  schedule:
+    - cron: "2 10 * * 4"
+permissions: {}
+concurrency: { group: aggiornamenti_programmati, cancel-in-progress: false }
+jobs:
+  applica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Applica e segna fatto (registro nel repo privato)
+        working-directory: ag
+        env:
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+        run: |
+          set +e
+          {
+            python rubriche/fabbrica_contenuti/aggiorna_programmato.py
+            esito=$?
+            git config user.name "fabbrica-contenuti"; git config user.email "actions@github.com"
+            git add rubriche/fabbrica_contenuti/programmati
+            git diff --cached --quiet || (git commit -m "[auto] Aggiornamenti programmati applicati" && git pull --rebase && git push)
+            echo "ESITO $esito"
+          } > /tmp/registro.txt 2>&1
+          esito=$(grep -o "^ESITO [0-9]*" /tmp/registro.txt | tail -1 | cut -d' ' -f2); esito=${esito:-1}
+          python ../motori/strumenti/salva_registro.py aggiornamenti_programmati /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito

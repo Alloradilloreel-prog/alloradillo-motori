@@ -1,0 +1,45 @@
+name: Collaudo quiz (giro mensile)
+# Copia PUBBLICA del solo giro mensile di agenti-gemini/.github/workflows/collaudo_quiz.yml (13/12/2026, minuti gratis).
+# Giorno 2 del mese 06:23 Roma: rete di sicurezza per le domande aggiunte dai rifornimenti. Rapporto e issue nel repo privato.
+on:
+  schedule:
+    - cron: "23 5 2 * *"
+permissions: {}
+concurrency: { group: ag-collaudo-quiz, cancel-in-progress: false }
+jobs:
+  collaudo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Collaudo e salvataggio (registro nel repo privato)
+        working-directory: ag
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+        run: |
+          set +e
+          export GITHUB_REPOSITORY=Alloradilloreel-prog/agenti-gemini
+          {
+            python collaudo/collaudo.py --max 150
+            esito=$?
+            git config user.name "collaudo-quiz"
+            git config user.email "actions@users.noreply.github.com"
+            git add collaudo/registro.json collaudo/rapporto.md 2>/dev/null || true
+            if ! git diff --cached --quiet; then
+              git commit -m "[auto] Collaudo quiz: registro aggiornato"
+              ok=0; for i in 1 2 3; do git pull --rebase -q origin main && git push -q && ok=1 && break; sleep 5; done
+              [ $ok = 1 ] || esito=1
+            fi
+            echo "ESITO $esito"
+          } > /tmp/registro.txt 2>&1
+          esito=$(grep -o "^ESITO [0-9]*" /tmp/registro.txt | tail -1 | cut -d' ' -f2); esito=${esito:-1}
+          python ../motori/strumenti/salva_registro.py collaudo_quiz /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito

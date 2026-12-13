@@ -1,0 +1,38 @@
+name: Controllo testi estratti (home, ricerca, categorie)
+# Copia PUBBLICA del giro programmato di agenti-gemini/.github/workflows/controllo_testi.yml (13/12/2026, minuti gratis).
+# Codice e dati restano nel repo privato; avvisi (issue «controllo-testi») nel repo privato; qui solo l'esito.
+on:
+  schedule:
+    - cron: "13 6 * * *"
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: "1 = controlla e stampa senza aprire avvisi"
+        required: false
+        default: "0"
+permissions: {}
+concurrency: { group: ag-controllo-testi, cancel-in-progress: false }
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: regole_comuni }
+      - name: Controlla i testi estratti (registro nel repo privato)
+        working-directory: ag
+        env:
+          GITHUB_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          PROVA: ${{ inputs.prova }}
+        run: |
+          set +e
+          export GITHUB_REPOSITORY=Alloradilloreel-prog/agenti-gemini
+          if [ "$PROVA" = "1" ]; then python3 regole_comuni/controllo_testi_sito.py --prova > /tmp/registro.txt 2>&1
+          else python3 regole_comuni/controllo_testi_sito.py > /tmp/registro.txt 2>&1; fi
+          esito=$?
+          python3 ../motori/strumenti/salva_registro.py controllo_testi /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit 0  # come nel privato («|| true»): gli avvisi passano dalle issue
