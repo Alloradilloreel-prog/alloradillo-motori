@@ -35,7 +35,7 @@ jobs:
         uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - if: steps.c.outputs.lavori != '0'
-        run: pip install -q pillow==11.0.0 && (fc-list | grep -q DejaVuSerif-Bold || sudo apt-get install -y -qq fonts-dejavu-core fonts-dejavu-extra >/dev/null)
+        run: pip install -q pillow==11.0.0 "opencv-python-headless==4.10.0.84" && (fc-list | grep -q DejaVuSerif-Bold || sudo apt-get install -y -qq fonts-dejavu-core fonts-dejavu-extra >/dev/null)
       - name: Esegui (registro nel repo privato)
         if: steps.c.outputs.lavori != '0'
         env:
