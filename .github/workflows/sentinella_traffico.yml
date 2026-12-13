@@ -1,0 +1,43 @@
+name: Sentinella traffico Alloradillo
+# Deciso da Andrea il 13/12/2026 (chat «riprendi cruscotto regia – picco visualizzazioni»).
+# Ogni mattina legge Jetpack di alloradillo.com: picchi veri → sentinella_traffico/STATO.json del repo PRIVATO
+# (la Regia li fa rilanciare); robot → solo avviso ad Andrea. Codice e dati nel repo privato, qui solo l'esito.
+on:
+  schedule:
+    - cron: "33 5 * * *"
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: "1 = legge e stampa, non scrive e non avvisa"
+        required: false
+        default: "0"
+permissions:
+  contents: read
+concurrency: { group: sentinella-traffico, cancel-in-progress: false }
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with:
+          repository: Alloradilloreel-prog/agenti-gemini
+          token: ${{ secrets.AGENTI_TOKEN }}
+          path: ag
+          sparse-checkout: sentinella_traffico
+      - name: Leggi le statistiche
+        working-directory: ag
+        env:
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          PROVA: ${{ inputs.prova }}
+        run: |
+          set +e
+          python3 sentinella_traffico/sentinella_traffico.py > /tmp/registro.txt 2>&1
+          esito=$?
+          python3 ../motori/strumenti/salva_registro.py sentinella_traffico /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito
