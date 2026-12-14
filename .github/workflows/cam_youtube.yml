@@ -87,6 +87,7 @@ jobs:
         IG: ${{ inputs.ig }}
         CODICE: ${{ inputs.codice }}
       run: |
+        if [ -n "$CODICE" ]; then MODO=autorizza; fi   # se c'è il codice, è sempre un'autorizzazione
         if [ -z "$YT_CAM_REFRESH_TOKEN" ] && [ ! -f yt_cam_token.enc ] && [ "$MODO" = "giro" ]; then echo "segreti YouTube non ancora inseriti: giro saltato"; exit 0; fi
         case "$MODO" in
           autorizza) python yt_cam.py --autorizza "$CODICE" ;;
@@ -97,7 +98,7 @@ jobs:
         esac
       shell: bash /tmp/esegui.sh {0}
     - name: Salva lo stato
-      if: ${{ always() && ((inputs.modo || 'giro') == 'giro' || inputs.modo == 'privato' || inputs.modo == 'autorizza') }}
+      if: ${{ always() && ((inputs.modo || 'giro') == 'giro' || inputs.modo == 'privato' || inputs.modo == 'autorizza' || inputs.codice != '') }}
       run: |
         git config user.name "reel-bot"
         git config user.email "reel-bot@users.noreply.github.com"
