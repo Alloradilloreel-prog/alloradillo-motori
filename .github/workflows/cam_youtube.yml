@@ -1,7 +1,8 @@
 # Reel CAM -> YouTube @ARTificioAM (deciso Andrea 14/12/2026). Copia PUBBLICA (minuti gratis): codice e dati nel repo
 # privato Alloradilloreel-prog/reel-alloradillo (yt_cam.py, yt_cam_config.json, brani_yt/), scaricato con REEL_TOKEN.
 # Parte solo se reel-alloradillo/motori_attivo.txt = «si» (o se lanciata a mano). Registro completo: reel-alloradillo/registri_motori/.
-# Segreti: REEL_TOKEN, FB_TOKEN (didascalie Instagram), YT_CAM_CLIENT_ID, YT_CAM_CLIENT_SECRET, YT_CAM_REFRESH_TOKEN.
+# Segreti: REEL_TOKEN, FB_TOKEN (didascalie Instagram), YT_CAM_CLIENT_ID, YT_CAM_CLIENT_SECRET (progetto Cloud cam-youtube-517715).
+# Il refresh token lo crea il modo «autorizza» e lo salva CIFRATO nel repo privato (yt_cam_token.enc).
 name: Reel CAM su YouTube
 'on':
   schedule:
@@ -9,12 +10,16 @@ name: Reel CAM su YouTube
   workflow_dispatch:
     inputs:
       modo:
-        description: "canale = controlla solo l'accesso | prova = monta ma non carica | privato = carica 1 video PRIVATO | giro = giro normale"
+        description: "autorizza = salva l'autorizzazione (serve il codice) | canale = controlla solo l'accesso | prova = monta ma non carica | privato = carica 1 video PRIVATO | giro = giro normale"
         type: choice
-        options: [canale, prova, privato, giro]
+        options: [autorizza, canale, prova, privato, giro]
         default: canale
       ig:
         description: ID del reel Instagram (per «privato»; vuoto = il primo disponibile)
+        required: false
+        default: ''
+      codice:
+        description: Solo per «autorizza» – incolla l'indirizzo http://localhost/?...code=... (o solo il codice)
         required: false
         default: ''
 permissions:
@@ -75,9 +80,12 @@ jobs:
         YT_CAM_REFRESH_TOKEN: ${{ secrets.YT_CAM_REFRESH_TOKEN }}
         MODO: ${{ inputs.modo || 'giro' }}
         IG: ${{ inputs.ig }}
+        CODICE: ${{ inputs.codice }}
       run: |
-        if [ -z "$YT_CAM_REFRESH_TOKEN" ] && [ "$MODO" = "giro" ]; then echo "segreti YouTube non ancora inseriti: giro saltato"; exit 0; fi
+        [ -n "$CODICE" ] && echo "::add-mask::$CODICE"
+        if [ -z "$YT_CAM_REFRESH_TOKEN" ] && [ ! -f yt_cam_token.enc ] && [ "$MODO" = "giro" ]; then echo "segreti YouTube non ancora inseriti: giro saltato"; exit 0; fi
         case "$MODO" in
+          autorizza) python yt_cam.py --autorizza "$CODICE" ;;
           canale) python yt_cam.py --canale ;;
           prova) python yt_cam.py --prova ${IG:+--ig "$IG"} ;;
           privato) python yt_cam.py --privato ${IG:+--ig "$IG"} ;;
@@ -85,11 +93,11 @@ jobs:
         esac
       shell: bash /tmp/esegui.sh {0}
     - name: Salva lo stato
-      if: ${{ (inputs.modo || 'giro') == 'giro' || inputs.modo == 'privato' }}
+      if: ${{ (inputs.modo || 'giro') == 'giro' || inputs.modo == 'privato' || inputs.modo == 'autorizza' }}
       run: |
         git config user.name "reel-bot"
         git config user.email "reel-bot@users.noreply.github.com"
-        for f in yt_cam_stato.json yt_cam_registro.txt; do [ -e "$f" ] && git add "$f" || true; done
+        for f in yt_cam_stato.json yt_cam_registro.txt yt_cam_token.enc; do [ -e "$f" ] && git add "$f" || true; done
         git diff --cached --quiet && exit 0
         git commit -m "YouTube CAM $(date +%F)"
         for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
