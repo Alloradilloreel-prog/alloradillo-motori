@@ -72,6 +72,11 @@ jobs:
         which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
         pip install numpy pillow
       shell: bash /tmp/esegui.sh {0}
+    - name: Nascondi il codice nei registri
+      if: ${{ inputs.codice != '' }}
+      env:
+        CODICE: ${{ inputs.codice }}
+      run: echo "::add-mask::$CODICE"
     - name: YouTube
       env:
         FB_TOKEN: ${{ secrets.FB_TOKEN }}
@@ -82,7 +87,6 @@ jobs:
         IG: ${{ inputs.ig }}
         CODICE: ${{ inputs.codice }}
       run: |
-        [ -n "$CODICE" ] && echo "::add-mask::$CODICE"
         if [ -z "$YT_CAM_REFRESH_TOKEN" ] && [ ! -f yt_cam_token.enc ] && [ "$MODO" = "giro" ]; then echo "segreti YouTube non ancora inseriti: giro saltato"; exit 0; fi
         case "$MODO" in
           autorizza) python yt_cam.py --autorizza "$CODICE" ;;
@@ -93,7 +97,7 @@ jobs:
         esac
       shell: bash /tmp/esegui.sh {0}
     - name: Salva lo stato
-      if: ${{ (inputs.modo || 'giro') == 'giro' || inputs.modo == 'privato' || inputs.modo == 'autorizza' }}
+      if: ${{ always() && ((inputs.modo || 'giro') == 'giro' || inputs.modo == 'privato' || inputs.modo == 'autorizza') }}
       run: |
         git config user.name "reel-bot"
         git config user.email "reel-bot@users.noreply.github.com"
