@@ -21,7 +21,7 @@ import base64, datetime, json, os, re, subprocess, sys, urllib.error, urllib.req
 PRIV = "Alloradilloreel-prog/agenti-gemini"
 SEGNALIBRI = "registri_motori/segnalibri.json"
 OSSERVATI = {"coerenza_immagini": "sentinella/coerenza_immagini/richiesta.json", "motore": "rubriche/motore/coda"}
-COMANDI = ["pagine_autore", "coerenza_immagini", "motore", "richieste", "attualita"]
+COMANDI = ["pagine_autore", "coerenza_immagini", "motore", "richieste", "attualita", "controllo_testi"]
 MARCA = "[postino]"
 
 
@@ -139,6 +139,16 @@ def comando_per(l, dati):
     if n == "attualita":  # 14/12/2026: correzioni di «Ecco perché» (attualita/bozze/*.json con stato aggiorna/approvato/ritira)
         solo(campo(dati, "modo", "applica"), {"applica"})
         return ["python", "-u", "attualita/attualita.py", "applica"], {}, []
+    if n == "controllo_testi":  # 14/12/2026 (caso Munch): controllo articoli usciti, regola ARTICOLO_MODELLO.md
+        arg = ["python", "-u", "regole_comuni/controllo_testi_sito.py"]
+        ids = lista_id(campo(dati, "ids"))
+        if ids:
+            arg.append("--ids=" + ids)
+        n_art = str(int(campo(dati, "n", "20") or 20))
+        arg.append("--n=" + str(min(int(n_art), 100)))
+        if campo(dati, "solo_articoli", "1") == "1":
+            arg.append("--solo-articoli")
+        return arg, {"GITHUB_TOKEN": os.environ.get("AGENTI_TOKEN", ""), "GITHUB_REPOSITORY": "Alloradilloreel-prog/agenti-gemini"}, []
     raise ValueError("lavoro sconosciuto")
 
 
