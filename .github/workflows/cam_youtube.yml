@@ -1,0 +1,116 @@
+# Reel CAM -> YouTube @ARTificioAM (deciso Andrea 14/12/2026). Copia PUBBLICA (minuti gratis): codice e dati nel repo
+# privato Alloradilloreel-prog/reel-alloradillo (yt_cam.py, yt_cam_config.json, brani_yt/), scaricato con REEL_TOKEN.
+# Parte solo se reel-alloradillo/motori_attivo.txt = «si» (o se lanciata a mano). Registro completo: reel-alloradillo/registri_motori/.
+# Segreti: REEL_TOKEN, FB_TOKEN (didascalie Instagram), YT_CAM_CLIENT_ID, YT_CAM_CLIENT_SECRET, YT_CAM_REFRESH_TOKEN.
+name: Reel CAM su YouTube
+'on':
+  schedule:
+  - cron: "41 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "canale = controlla solo l'accesso | prova = monta ma non carica | privato = carica 1 video PRIVATO | giro = giro normale"
+        type: choice
+        options: [canale, prova, privato, giro]
+        default: canale
+      ig:
+        description: ID del reel Instagram (per «privato»; vuoto = il primo disponibile)
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency: stato-repo
+env:
+  REPO_DATI: Alloradilloreel-prog/reel-alloradillo
+  DATI_TOKEN: ${{ secrets.REEL_TOKEN }}
+  NOME_GIRO: cam_youtube
+jobs:
+  interruttore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      attivo: ${{ steps.i.outputs.attivo }}
+    steps:
+    - id: i
+      env:
+        T: ${{ secrets.REEL_TOKEN }}
+      run: |
+        if [ -z "$T" ]; then echo "attivo=no" >> $GITHUB_OUTPUT; echo "manca REEL_TOKEN"; exit 0; fi
+        v=$(curl -sf -H "Authorization: Bearer $T" -H "Accept: application/vnd.github.raw" https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/motori_attivo.txt | tr -d '[:space:]' || true)
+        if [ "$v" = "si" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then echo "attivo=si" >> $GITHUB_OUTPUT; else echo "attivo=no" >> $GITHUB_OUTPUT; fi
+        echo "interruttore: ${v:-assente}"
+  youtube:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+    - name: Registro privato (nel pubblico solo l'esito)
+      run: |
+        cat > /tmp/esegui.sh <<'FINE'
+        bash --noprofile --norc -eo pipefail "$1" >> /tmp/registro.txt 2>&1; rc=$?
+        echo "esito: $rc"; exit $rc
+        FINE
+        touch /tmp/registro.txt
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        repository: Alloradilloreel-prog/reel-alloradillo
+        token: ${{ secrets.REEL_TOKEN }}
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: ffmpeg (veloce)
+      uses: FedericoCarboni/setup-ffmpeg@v3
+      continue-on-error: true
+    - name: Strumenti
+      timeout-minutes: 10
+      run: |
+        which ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+        pip install numpy pillow
+      shell: bash /tmp/esegui.sh {0}
+    - name: YouTube
+      env:
+        FB_TOKEN: ${{ secrets.FB_TOKEN }}
+        YT_CAM_CLIENT_ID: ${{ secrets.YT_CAM_CLIENT_ID }}
+        YT_CAM_CLIENT_SECRET: ${{ secrets.YT_CAM_CLIENT_SECRET }}
+        YT_CAM_REFRESH_TOKEN: ${{ secrets.YT_CAM_REFRESH_TOKEN }}
+        MODO: ${{ inputs.modo || 'giro' }}
+        IG: ${{ inputs.ig }}
+      run: |
+        if [ -z "$YT_CAM_REFRESH_TOKEN" ] && [ "$MODO" = "giro" ]; then echo "segreti YouTube non ancora inseriti: giro saltato"; exit 0; fi
+        case "$MODO" in
+          canale) python yt_cam.py --canale ;;
+          prova) python yt_cam.py --prova ${IG:+--ig "$IG"} ;;
+          privato) python yt_cam.py --privato ${IG:+--ig "$IG"} ;;
+          *) python yt_cam.py ;;
+        esac
+      shell: bash /tmp/esegui.sh {0}
+    - name: Salva lo stato
+      if: ${{ (inputs.modo || 'giro') == 'giro' || inputs.modo == 'privato' }}
+      run: |
+        git config user.name "reel-bot"
+        git config user.email "reel-bot@users.noreply.github.com"
+        for f in yt_cam_stato.json yt_cam_registro.txt; do [ -e "$f" ] && git add "$f" || true; done
+        git diff --cached --quiet && exit 0
+        git commit -m "YouTube CAM $(date +%F)"
+        for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+      shell: bash /tmp/esegui.sh {0}
+    - name: Salva il registro nel repo privato
+      if: always()
+      run: |
+        python3 - "$NOME_GIRO" <<'FINE'
+        import base64, datetime, json, os, sys, urllib.request
+        ora = datetime.datetime.utcnow().strftime('%Y-%m-%d_%H%M%S')
+        dati = open('/tmp/registro.txt', 'rb').read()[-900000:] if os.path.exists('/tmp/registro.txt') else b''
+        if not dati: sys.exit(0)
+        p = f'registri_motori/{ora[:7]}/{ora}_{sys.argv[1]}.txt'
+        req = urllib.request.Request(f'https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/{p}', method='PUT',
+          data=json.dumps({'message': f'[auto] registro motori {sys.argv[1]} {ora}', 'content': base64.b64encode(dati).decode()}).encode(),
+          headers={'Authorization': 'Bearer ' + os.environ['DATI_TOKEN'], 'Accept': 'application/vnd.github+json'})
+        try:
+          urllib.request.urlopen(req, timeout=60); print('registro salvato nel repo privato')
+        except Exception as e:
+          print('registro non salvato:', type(e).__name__)
+        FINE
+    needs:
+    - interruttore
+    if: needs.interruttore.outputs.attivo == 'si'
