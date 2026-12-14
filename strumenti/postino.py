@@ -190,7 +190,7 @@ def esegui(cartella):
     if git("diff", "--cached", "--quiet", check=False).returncode:
         git("commit", "-q", "-m", f"[auto] {MARCA} lavori eseguiti: " + ", ".join(sorted({l['nome'] for l in fatti}))[:200])
         for _ in range(3):
-            if git("pull", "--rebase", "-q", check=False).returncode == 0 and git("push", "-q", check=False).returncode == 0:
+            if git("pull", "--rebase", "--autostash", "-q", check=False).returncode == 0 and git("push", "-q", check=False).returncode == 0:
                 break
     # segnalibri: il lavoro è fatto fino allo sha visto al controllo; i commit successivi del postino stesso non contano
     segn, sha_file = leggi_segnalibri()
