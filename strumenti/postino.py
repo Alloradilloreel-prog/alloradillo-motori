@@ -21,7 +21,7 @@ import base64, datetime, json, os, re, subprocess, sys, urllib.error, urllib.req
 PRIV = "Alloradilloreel-prog/agenti-gemini"
 SEGNALIBRI = "registri_motori/segnalibri.json"
 OSSERVATI = {"coerenza_immagini": "sentinella/coerenza_immagini/richiesta.json", "motore": "rubriche/motore/coda"}
-COMANDI = ["pagine_autore", "coerenza_immagini", "motore", "richieste"]
+COMANDI = ["pagine_autore", "coerenza_immagini", "motore", "richieste", "attualita"]
 MARCA = "[postino]"
 
 
@@ -136,6 +136,9 @@ def comando_per(l, dati):
         if modo in ("plugin", "link", "tipi", "scarica"):
             return ["python", "-u", "rubriche/fabbrica_contenuti/anteprima_sito.py", modo] + ([rid] if rid else []), {}, ["rubriche/fabbrica_contenuti/richieste"]
         return ["python", "-u", "rubriche/fabbrica_contenuti/pubblica_richiesta.py", rid, modo], {}, ["rubriche/fabbrica_contenuti/richieste"]
+    if n == "attualita":  # 14/12/2026: correzioni di «Ecco perché» (attualita/bozze/*.json con stato aggiorna/approvato/ritira)
+        solo(campo(dati, "modo", "applica"), {"applica"})
+        return ["python", "-u", "attualita/attualita.py", "applica"], {}, []
     raise ValueError("lavoro sconosciuto")
 
 
