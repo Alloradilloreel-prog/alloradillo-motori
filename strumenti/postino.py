@@ -21,7 +21,7 @@ import base64, datetime, json, os, re, subprocess, sys, urllib.error, urllib.req
 PRIV = "Alloradilloreel-prog/agenti-gemini"
 SEGNALIBRI = "registri_motori/segnalibri.json"
 OSSERVATI = {"coerenza_immagini": "sentinella/coerenza_immagini/richiesta.json", "motore": "rubriche/motore/coda"}
-COMANDI = ["pagine_autore", "coerenza_immagini", "motore", "richieste", "attualita", "controllo_testi"]
+COMANDI = ["pagine_autore", "coerenza_immagini", "motore", "richieste", "attualita", "controllo_testi", "posta_redazione"]
 MARCA = "[postino]"
 
 
@@ -149,6 +149,11 @@ def comando_per(l, dati):
         if campo(dati, "solo_articoli", "1") == "1":
             arg.append("--solo-articoli")
         return arg, {"GITHUB_TOKEN": os.environ.get("AGENTI_TOKEN", ""), "GITHUB_REPOSITORY": "Alloradilloreel-prog/agenti-gemini"}, []
+    if n == "posta_redazione":  # 15/12/2026: lettura casella redazione@ (strumenti/posta_redazione.py), {"secco": true} = prova
+        arg = ["python", "-u", os.path.join(os.path.dirname(os.path.abspath(__file__)), "posta_redazione.py"), os.getcwd()]
+        if str(dati.get("secco", "")).lower() in ("1", "true", "si", "sì"):
+            arg.append("--secco")
+        return arg, {}, ["posta/redazione", "newsletter/contatti/non_contattare.json"]
     raise ValueError("lavoro sconosciuto")
 
 

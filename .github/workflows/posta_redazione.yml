@@ -1,0 +1,41 @@
+name: Posta redazione@ (lettura per la Regia)
+# 15/12/2026 (ordine di Andrea 10:09/10:19): legge la casella redazione@alloradillo.com via IMAP Hostinger PRIMA di ogni giro
+# della Regia (09:17, 13:17, 19:17 Roma) e salva i messaggi nuovi nel repo PRIVATO agenti-gemini (posta/redazione/).
+# Richieste privacy (cancellazione/opposizione/disiscrizione) ESEGUITE SUBITO: indirizzo in newsletter/contatti/non_contattare.json.
+# Il resto lo porta la Regia ad Andrea nel punto del mattino. Codice: strumenti/posta_redazione.py.
+# Registro PUBBLICO: solo numeri, mai indirizzi o testi. A mano: «secco» = prova senza scrivere nulla.
+on:
+  schedule:
+    - cron: "43 7,11,17 * * *"   # 08:43, 12:43, 18:43 Roma (ora solare): ~30 min prima dei giri della Regia
+  workflow_dispatch:
+    inputs:
+      secco:
+        description: "1 = prova a secco (legge e classifica, non scrive nulla)"
+        required: false
+        default: "0"
+permissions: {}
+concurrency: { group: posta-redazione, cancel-in-progress: false }
+jobs:
+  leggi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - name: Leggi la casella e salva nel privato
+        env:
+          REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
+          SECCO: ${{ inputs.secco }}
+        run: |
+          set -e
+          if [ "$SECCO" = "1" ]; then python3 -u motori/strumenti/posta_redazione.py "$GITHUB_WORKSPACE/ag" --secco; exit 0; fi
+          python3 -u motori/strumenti/posta_redazione.py "$GITHUB_WORKSPACE/ag"
+          cd ag
+          git config user.name "posta-redazione"
+          git config user.email "postino@users.noreply.github.com"
+          git add -A posta/redazione newsletter/contatti 2>/dev/null || true
+          if git diff --cached --quiet; then echo "niente da salvare"; exit 0; fi
+          git commit -q -m "[auto] posta redazione@: messaggi nuovi per la Regia"
+          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && break; sleep 5; done

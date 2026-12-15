@@ -43,6 +43,7 @@ jobs:
           WP_USER: ${{ secrets.WP_USER }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
           AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
         run: |
           set +e
           python3 -u motori/strumenti/postino.py esegui "$GITHUB_WORKSPACE/ag" > /tmp/registro.txt 2>&1
