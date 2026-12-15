@@ -5,8 +5,9 @@
 # Il refresh token lo crea il modo «autorizza» e lo salva CIFRATO nel repo privato (yt_cam_token.enc).
 name: Reel CAM su YouTube
 'on':
-  schedule:
-  - cron: "41 7 * * 1"
+# FERMO dal 15/12/2026 per ordine di Andrea (CAM tutto fermo fino a suo ordine). Per riaccendere togliere i # qui sotto.
+#  schedule:
+#  - cron: "41 7 * * 1"
   workflow_dispatch:
     inputs:
       modo:

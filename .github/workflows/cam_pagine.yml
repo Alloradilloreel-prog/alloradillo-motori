@@ -3,8 +3,9 @@
 # parte solo se reel-alloradillo/motori_attivo.txt = «si» (o se lanciata a mano). Registro completo: reel-alloradillo/registri_motori/.
 name: Reel CollezioneAM su tutte le Pagine
 'on':
-  schedule:
-  - cron: "23 6 * * 1"
+# FERMO dal 15/12/2026 per ordine di Andrea (CAM tutto fermo fino a suo ordine). Per riaccendere togliere i # qui sotto.
+#  schedule:
+#  - cron: "23 6 * * 1"
   workflow_dispatch:
     inputs:
       prova:
