@@ -21,7 +21,7 @@ import base64, datetime, json, os, re, subprocess, sys, urllib.error, urllib.req
 PRIV = "Alloradilloreel-prog/agenti-gemini"
 SEGNALIBRI = "registri_motori/segnalibri.json"
 OSSERVATI = {"coerenza_immagini": "sentinella/coerenza_immagini/richiesta.json", "motore": "rubriche/motore/coda"}
-COMANDI = ["pagine_autore", "coerenza_immagini", "motore", "richieste", "attualita", "controllo_testi", "posta_redazione"]
+COMANDI = ["pagine_autore", "coerenza_immagini", "motore", "richieste", "attualita", "controllo_testi", "posta_redazione", "rinfresco"]
 MARCA = "[postino]"
 
 
@@ -154,6 +154,11 @@ def comando_per(l, dati):
         if str(dati.get("secco", "")).lower() in ("1", "true", "si", "sì"):
             arg.append("--secco")
         return arg, {}, ["posta/redazione", "newsletter/contatti/non_contattare.json"]
+    if n == "rinfresco":  # 15/12/2026: coda del Rinfresco senza minuti privati (rubriche/rinfresco_coda/, rubriche/rinfresco_coda.py)
+        arg = ["python", "-u", "rubriche/rinfresco_coda.py"]
+        if str(dati.get("secco", "")).lower() in ("1", "true", "si", "sì"):
+            arg.append("--secco")
+        return arg, {}, ["rubriche/rinfresco_coda"]
     raise ValueError("lavoro sconosciuto")
 
 
