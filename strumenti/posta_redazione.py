@@ -106,6 +106,38 @@ def salva(percorso, dati):
     json.dump(dati, open(percorso, "w"), ensure_ascii=False, indent=1)
 
 
+RX_LISTA = re.compile(r'\((?P<flag>[^)]*)\) (?:"[^"]*"|NIL) (?P<nome>.+)$')
+
+
+def altre_cartelle(m, ora):
+    """17/12/2026 (Regia, Andrea: «da 3 giorni non scrive nulla»): la INBOX era ferma al 15/12, ma il programma guardava
+    SOLO la INBOX. Conta (sola lettura, nessun testo, nessun indirizzo) i messaggi degli ultimi 3 giorni nelle altre
+    cartelle (Spam, Cestino, Archivio…), così si vede se la posta nuova finisce altrove."""
+    out = {}
+    try:
+        _, righe = m.list()
+        dal = (ora - datetime.timedelta(days=3)).strftime("%d-%b-%Y")
+        for r in righe or []:
+            g = RX_LISTA.match((r or b"").decode("utf-8", "replace") if isinstance(r, bytes) else str(r))
+            if not g or "\\Noselect" in g.group("flag"):
+                continue
+            nome = g.group("nome").strip()
+            if nome.strip('"').upper() == "INBOX":
+                continue
+            tipo, _ = m.select(nome if nome.startswith('"') else f'"{nome}"', readonly=True)
+            if tipo != "OK":
+                continue
+            _, u = m.search(None, "SINCE", dal)
+            n = len((u[0] or b"").split())
+            out[nome.strip('"')] = n
+            if n:
+                print(f"ATTENZIONE: cartella {nome.strip(chr(34))}: {n} messaggi dal {dal} (non letti dal postino: guardare lì)")
+        print("altre cartelle (messaggi ultimi 3 giorni): " + (", ".join(f"{k} {v}" for k, v in out.items()) or "nessuna"))
+    except Exception as e:  # il controllo non deve mai fermare la lettura della INBOX
+        print(f"altre cartelle: controllo non riuscito ({type(e).__name__})")
+    return out
+
+
 def main(cartella, secco):
     pw = os.environ.get("REDAZIONE_SMTP_PASSWORD", "")
     if not pw:
@@ -153,6 +185,7 @@ def main(cartella, secco):
         nuovi.append({"uid": uid, "data": quando, "da": da.lower(), "nome": nome, "rispondi_a": (rispondi or "").lower(),
                       "a": dec(msg.get("To"))[:200], "oggetto": oggetto[:300], "estratto": nuovo[:800], "tipo": t,
                       "azione": "", "gestito_regia": False})
+    altre = altre_cartelle(m, ora)
     m.logout()
     print("classificati: " + ", ".join(f"{k} {v}" for k, v in conta.items()))
     if secco:
@@ -184,7 +217,8 @@ def main(cartella, secco):
             el.append(n)
             salva(f_mese, el)
     stato.update({"uidvalidity": uidv, "ultimo_uid": max([ultimo] + uids), "ultimo_giro_utc": ora.strftime("%Y-%m-%d %H:%M"),
-                  "messaggi_in_casella": totale, "ultimo_esito": conta, "non_contattare_aggiunti": aggiunti})
+                  "messaggi_in_casella": totale, "ultimo_esito": conta, "non_contattare_aggiunti": aggiunti,
+                  "altre_cartelle_ultimi_3_giorni": altre})
     salva(f_stato, stato)
     print(f"salvati {len(nuovi)} messaggi; indirizzi aggiunti a non_contattare: {aggiunti}")
     return 0
