@@ -6,7 +6,7 @@ name: Posta redazione@ (lettura per la Regia)
 # Registro PUBBLICO: solo numeri, mai indirizzi o testi. A mano: «secco» = prova senza scrivere nulla.
 on:
   schedule:
-    - cron: "43 7,11,17 * * *"   # 08:43, 12:43, 18:43 Roma (ora solare): ~30 min prima dei giri della Regia
+    - cron: "13 7,11,17 * * *"   # 08:13, 12:13, 18:13 Roma (ora solare). 17/12: anticipato di 30 min perché GitHub parte 30-45 min in ritardo (08:43 → 09:28, dopo la Regia 09:17)
   workflow_dispatch:
     inputs:
       secco:
