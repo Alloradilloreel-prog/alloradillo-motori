@@ -1,0 +1,49 @@
+name: Invitatore (email da redazione@ via SMTP Hostinger)
+# 19/12/2026 (Andrea 17/12, chat «riprendi newsletter»): motore d'invio dell'Invitatore nostro.
+# Solo a mano. OGGI fa solo la PROVA verso una casella di Andrea; la modalità «gruppo» si ferma da sola
+# finché non ci sono POSTA PRONTA della Regia + sì di Andrea al testo del segmento (vedi codice nel repo privato:
+# agenti-gemini/newsletter/invitatore/invitatore.py). Registro pubblico: solo esiti, mai indirizzi.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "prova (gruppo non attivo)"
+        type: choice
+        options: [prova]
+        default: prova
+      a:
+        description: "casella di Andrea per la prova"
+        type: choice
+        options: [collezioneam, andrea]
+        default: collezioneam
+      secco:
+        description: "1 = compone e controlla senza inviare"
+        required: false
+        default: "0"
+permissions: {}
+concurrency: { group: invitatore, cancel-in-progress: false }
+jobs:
+  invia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Invia (prova)
+        env:
+          REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
+          A: ${{ inputs.a }}
+          SECCO: ${{ inputs.secco }}
+        run: |
+          set -e
+          cd ag
+          if [ "$SECCO" = "1" ]; then python3 -u newsletter/invitatore/invitatore.py prova --a "$A" --secco; exit 0; fi
+          python3 -u newsletter/invitatore/invitatore.py prova --a "$A"
+          git config user.name "invitatore"
+          git config user.email "postino@users.noreply.github.com"
+          git add newsletter/invitatore/registro.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "[auto] invitatore: registro prova"
+          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && break; sleep 5; done
