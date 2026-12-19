@@ -1,0 +1,92 @@
+# Copia PUBBLICA: soluzione del «Quiz del giorno» (foto quiz del sabato, snippet WP #27060) la DOMENICA 17:33.
+# Creata 19/12/2026 (chat «riprendi regia commenti social»): lo snippet dal 12/12 mette la soluzione solo il sabato dopo,
+# ma il quiz promette «domani la soluzione». Codice nel privato: reel-alloradillo/quiz_soluzione/soluzione.py.
+# Si spegne quando lo snippet #27060 pubblica da solo la soluzione la domenica (vedi regia/STATO.json).
+name: Quiz del giorno – soluzione la domenica
+'on':
+  schedule:
+  - cron: "33 16 * * 0"
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: 1 = solo prova, non commenta
+        required: false
+        default: '1'
+      ore_min:
+        description: età minima del quiz in ore (prove)
+        required: false
+        default: '18'
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: quiz-soluzione
+  cancel-in-progress: false
+env:
+  REPO_DATI: Alloradilloreel-prog/reel-alloradillo
+  DATI_TOKEN: ${{ secrets.REEL_TOKEN }}
+  NOME_GIRO: quiz_soluzione
+jobs:
+  interruttore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      attivo: ${{ steps.i.outputs.attivo }}
+    steps:
+    - id: i
+      env:
+        T: ${{ secrets.REEL_TOKEN }}
+      run: |
+        if [ -z "$T" ]; then echo "attivo=no" >> $GITHUB_OUTPUT; echo "manca REEL_TOKEN"; exit 0; fi
+        v=$(curl -sf -H "Authorization: Bearer $T" -H "Accept: application/vnd.github.raw" https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/motori_attivo.txt | tr -d '[:space:]' || true)
+        if [ "$v" = "si" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then echo "attivo=si" >> $GITHUB_OUTPUT; else echo "attivo=no" >> $GITHUB_OUTPUT; fi
+        echo "interruttore: ${v:-assente}"
+  soluzione:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - name: Registro privato (nel pubblico solo l'esito)
+      run: |
+        cat > /tmp/esegui.sh <<'FINE'
+        bash --noprofile --norc -eo pipefail "$1" >> /tmp/registro.txt 2>&1; rc=$?
+        echo "esito: $rc"; exit $rc
+        FINE
+        touch /tmp/registro.txt
+    - uses: actions/checkout@v4
+      with:
+        repository: Alloradilloreel-prog/reel-alloradillo
+        token: ${{ secrets.REEL_TOKEN }}
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Soluzione (o prova)
+      env:
+        FB_TOKEN: ${{ secrets.FB_TOKEN }}
+        ORE_MIN: ${{ inputs.ore_min || '18' }}
+      run: |
+        if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.prova }}" != "0" ]; then
+          python quiz_soluzione/soluzione.py --prova
+        else
+          python quiz_soluzione/soluzione.py
+        fi
+      shell: bash /tmp/esegui.sh {0}
+    - name: Salva il registro nel repo privato
+      if: always()
+      run: |
+        python3 - "$NOME_GIRO" <<'FINE'
+        import base64, datetime, json, os, sys, urllib.request
+        ora = datetime.datetime.utcnow().strftime('%Y-%m-%d_%H%M%S')
+        dati = open('/tmp/registro.txt', 'rb').read()[-900000:] if os.path.exists('/tmp/registro.txt') else b''
+        if not dati: sys.exit(0)
+        p = f'registri_motori/{ora[:7]}/{ora}_{sys.argv[1]}.txt'
+        req = urllib.request.Request(f'https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/{p}', method='PUT',
+          data=json.dumps({'message': f'[auto] registro motori {sys.argv[1]} {ora}', 'content': base64.b64encode(dati).decode()}).encode(),
+          headers={'Authorization': 'Bearer ' + os.environ['DATI_TOKEN'], 'Accept': 'application/vnd.github+json'})
+        try:
+          urllib.request.urlopen(req, timeout=60); print('registro salvato nel repo privato')
+        except Exception as e:
+          print('registro non salvato:', type(e).__name__)
+        FINE
+    needs:
+    - interruttore
+    if: needs.interruttore.outputs.attivo == 'si'
