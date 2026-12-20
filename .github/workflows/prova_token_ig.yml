@@ -1,0 +1,18 @@
+# Prova del token Instagram (IG_TOKEN): chiede a Meta solo nome, account IG collegato e scadenza. Non pubblica nulla, non stampa il token.
+name: Prova token IG
+'on':
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+    - env:
+        T: ${{ secrets.IG_TOKEN }}
+      run: |
+        echo "::add-mask::$T"
+        echo "== chi sono"; curl -s "https://graph.facebook.com/v21.0/me?fields=id,name&access_token=$T"; echo
+        echo "== scadenza e permessi"; curl -s "https://graph.facebook.com/v21.0/debug_token?input_token=$T&access_token=$T" | python3 -c "import sys,json,datetime as d;x=json.load(sys.stdin).get('data',{});print('valido:',x.get('is_valid'),'| scade:',(d.datetime.utcfromtimestamp(x['expires_at']).isoformat() if x.get('expires_at') else 'mai'),'| permessi:',','.join(x.get('scopes',[])),'| errore:',x.get('error',{}).get('message',''))"
+        echo "== pagine e Instagram"; curl -s "https://graph.facebook.com/v21.0/me/accounts?fields=name,instagram_business_account{username}&access_token=$T" | python3 -c "import sys,json;[print(p.get('name'),'->',p.get('instagram_business_account',{}).get('username','nessun IG')) for p in json.load(sys.stdin).get('data',[])]"
