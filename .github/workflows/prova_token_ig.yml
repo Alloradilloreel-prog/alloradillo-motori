@@ -1,4 +1,4 @@
-# Prova del token Instagram (IG_TOKEN): chiede a Meta solo nome, account IG collegato e scadenza. Non pubblica nulla, non stampa il token.
+# Prova del token Instagram (IG_TOKEN): sola lettura, non pubblica nulla, non stampa il token.
 name: Prova token IG
 'on':
   workflow_dispatch:
@@ -11,12 +11,17 @@ jobs:
     steps:
     - env:
         T: ${{ secrets.IG_TOKEN }}
+      shell: python
       run: |
-        echo "::add-mask::$T"
-        echo "== chi sono"; curl -s "https://graph.facebook.com/v21.0/me?fields=id,name&access_token=$T"; echo
-        echo "== scadenza e permessi"; curl -s "https://graph.facebook.com/v21.0/debug_token?input_token=$T&access_token=$T" | python3 -c "import sys,json,datetime as d;x=json.load(sys.stdin).get('data',{});print('valido:',x.get('is_valid'),'| scade:',(d.datetime.utcfromtimestamp(x['expires_at']).isoformat() if x.get('expires_at') else 'mai'),'| permessi:',','.join(x.get('scopes',[])),'| errore:',x.get('error',{}).get('message',''))"
-        echo "== pagine e Instagram"; curl -s "https://graph.facebook.com/v21.0/me/accounts?fields=name,instagram_business_account{username}&access_token=$T" | python3 -c "import sys,json;[print(p.get('name'),'->',p.get('instagram_business_account',{}).get('username','nessun IG')) for p in json.load(sys.stdin).get('data',[])]"
-        echo "== IG collezioneam diretto"; curl -s "https://graph.facebook.com/v21.0/17841442946591182?fields=username,media_count&access_token=$T"; echo
-        echo "== campi IG delle pagine"; for id in $(curl -s "https://graph.facebook.com/v21.0/me/accounts?fields=id&access_token=$T" | python3 -c "import sys,json;print(' '.join(p['id'] for p in json.load(sys.stdin).get('data',[])))"); do curl -s "https://graph.facebook.com/v21.0/$id?fields=name,instagram_business_account{username},connected_instagram_account{username}&access_token=$T"; echo; done
-        echo "== IG del portfolio"; curl -s "https://graph.facebook.com/v21.0/269738778243678/instagram_accounts?fields=username&access_token=$T"; echo
-        curl -s "https://graph.facebook.com/v21.0/269738778243678/owned_instagram_accounts?fields=username,id&access_token=$T"; echo
+        import os, json, urllib.request, urllib.parse, datetime as d
+        T = os.environ["T"]; A = "https://graph.facebook.com/v21.0/"
+        def g(p, **q):
+            q["access_token"] = T
+            try: return json.load(urllib.request.urlopen(A + p + "?" + urllib.parse.urlencode(q)))
+            except urllib.error.HTTPError as e: return json.load(e)
+        print("chi:", g("me", fields="id,name"))
+        x = g("debug_token", input_token=T).get("data", {})
+        print("valido:", x.get("is_valid"), "| scade:", d.datetime.utcfromtimestamp(x["expires_at"]).isoformat() if x.get("expires_at") else "mai")
+        for p in g("me/accounts", fields="id,name,instagram_business_account{id,username},connected_instagram_account{id,username}", limit=100).get("data", []):
+            print("pagina:", p.get("name"), "| IG business:", p.get("instagram_business_account"), "| IG collegato:", p.get("connected_instagram_account"))
+        print("collezioneam diretto:", g("17841442946591182", fields="username,media_count"))
