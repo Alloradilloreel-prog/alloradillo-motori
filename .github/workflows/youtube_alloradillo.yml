@@ -1,0 +1,47 @@
+# Short e video -> YouTube @alloradilloarte (canale «Alloradillo»), in automatico (deciso Andrea 21/12/2026 18:48).
+# Copia PUBBLICA (minuti gratis): codice, coda e token CIFRATO nel repo privato Alloradilloreel-prog/reel-alloradillo
+# (yt_alloradillo.py, yt_alloradillo/coda.json, stato.json, registro.txt, token.enc), scaricato con REEL_TOKEN.
+# Parte ogni ora, e subito quando cambia sveglia/youtube_alloradillo.txt in questo repo (serve per l'autorizzazione:
+# il codice di Google scade in pochi minuti). Segreti: REEL_TOKEN, YT_CAM_CLIENT_ID, YT_CAM_CLIENT_SECRET
+# (stesso client OAuth del progetto Cloud cam-youtube-517715, autorizzato sul canale Alloradillo).
+name: YouTube Alloradillo
+'on':
+  schedule:
+  - cron: "23 * * * *"
+  push:
+    paths:
+    - sveglia/youtube_alloradillo.txt
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency: youtube-alloradillo
+jobs:
+  youtube:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: Alloradilloreel-prog/reel-alloradillo
+        token: ${{ secrets.REEL_TOKEN }}
+        sparse-checkout: |
+          yt_alloradillo.py
+          yt_alloradillo
+        sparse-checkout-cone-mode: false
+    - name: Carica i video in coda (registro completo nel repo privato)
+      env:
+        YT_CAM_CLIENT_ID: ${{ secrets.YT_CAM_CLIENT_ID }}
+        YT_CAM_CLIENT_SECRET: ${{ secrets.YT_CAM_CLIENT_SECRET }}
+      run: |
+        python3 yt_alloradillo.py > /tmp/registro.txt 2>&1; rc=$?
+        grep -c CARICATO /tmp/registro.txt || true
+        echo "esito: $rc"
+    - name: Salva coda, stato e token nel repo privato
+      if: always()
+      run: |
+        git config user.name "reel-bot"
+        git config user.email "reel-bot@users.noreply.github.com"
+        git add -A yt_alloradillo
+        git diff --cached --quiet && exit 0
+        git commit -m "YouTube Alloradillo $(date +%F_%H%M)"
+        for i in 1 2 3 4; do git pull --rebase && git push && break; sleep 7; done
