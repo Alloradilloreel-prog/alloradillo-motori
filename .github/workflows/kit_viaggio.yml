@@ -6,6 +6,7 @@ name: Kit «Il viaggio delle parole» sulle Pagine
   schedule:
   - cron: "31 6 * * *"
   - cron: "37 8,9 * * *"
+  - cron: "7 12,16 * * *"   # 13:07 e 17:07 Roma (ora solare): solo uscite della regia alle 13:00/17:00 (Andrea 21/12/2026)
   workflow_dispatch:
     inputs:
       data:
@@ -74,6 +75,7 @@ jobs:
         FB_TOKEN: ${{ secrets.FB_TOKEN }}
         IG_TOKEN: ${{ secrets.IG_TOKEN }}
       run: |
+        [ "${{ github.event.schedule }}" = "7 12,16 * * *" ] && { echo "giro 13:07/17:07: solo regia, kit saltato"; exit 0; }
         ARGS=""
         case "${{ github.event.schedule }}" in "37 8,9 * * *") ARGS="--ig" ;; esac
         [ "${{ inputs.instagram }}" = "true" ] && ARGS="--ig"
