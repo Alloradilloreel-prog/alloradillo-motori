@@ -1,0 +1,48 @@
+name: Più articoli (solo IA gratuite)
+# 22/12/2026, richiesta di Andrea: articoli in più ogni giorno senza consumi. Codice e dati nel repo privato; qui solo l'esito.
+# Dopo le 9:00 di Roma, quando si rinnovano le quote gratuite del giorno.
+on:
+  schedule:
+    - cron: "25 9 * * *"
+    - cron: "25 14 * * *"
+  workflow_dispatch:
+    inputs:
+      quanti:
+        description: "quanti articoli (1-8)"
+        required: false
+        default: "3"
+      prova:
+        description: "1 = resta in bozza"
+        required: false
+        default: "0"
+permissions: {}
+concurrency: { group: rubriche, cancel-in-progress: false }
+jobs:
+  lavoro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow==11.0.0 "opencv-python-headless==4.10.0.84" && (fc-list | grep -q DejaVuSerif-Bold || sudo apt-get install -y -qq fonts-dejavu-core fonts-dejavu-extra >/dev/null)
+      - name: Esegui (registro nel repo privato)
+        working-directory: ag
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          QUANTI: ${{ inputs.quanti }}
+          PROVA: ${{ inputs.prova }}
+        run: |
+          set +e
+          timeout 155m python -u rubriche/rubriche.py piu > /tmp/registro.txt 2>&1
+          esito=$?
+          python ../motori/strumenti/salva_registro.py piu_articoli /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito
