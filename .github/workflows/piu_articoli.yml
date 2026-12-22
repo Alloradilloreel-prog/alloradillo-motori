@@ -16,7 +16,7 @@ on:
         required: false
         default: "0"
 permissions: {}
-concurrency: { group: rubriche, cancel-in-progress: false }
+concurrency: { group: piu-articoli, cancel-in-progress: false }  # mai «rubriche»: terrebbe fermo il postino
 jobs:
   lavoro:
     runs-on: ubuntu-latest
@@ -43,6 +43,11 @@ jobs:
           set +e
           timeout 155m python -u rubriche/rubriche.py piu > /tmp/registro.txt 2>&1
           esito=$?
-          python ../motori/strumenti/salva_registro.py piu_articoli /tmp/registro.txt || echo "registro non salvato"
           echo "esito: $esito"
           exit $esito
+      - name: Registro nel repo privato (anche se fermato)
+        if: always()
+        working-directory: ag
+        env:
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+        run: python ../motori/strumenti/salva_registro.py piu_articoli /tmp/registro.txt || echo "registro non salvato"
