@@ -17,7 +17,7 @@ concurrency: { group: attualita, cancel-in-progress: false }
 jobs:
   lavoro:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 100  # 22/12/2026: era 30, il giro del mattino veniva tagliato a metà (16, 19, 21, 22/12); repo pubblico = minuti gratis
     steps:
       - name: Fase
         id: fase
@@ -46,7 +46,8 @@ jobs:
           AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
         run: |
           set +e
-          python attualita/attualita.py "${{ steps.fase.outputs.fase }}" > /tmp/registro.txt 2>&1
+          # tempo massimo 85 minuti: se scade, il registro si salva lo stesso
+          timeout 85m python -u attualita/attualita.py "${{ steps.fase.outputs.fase }}" > /tmp/registro.txt 2>&1
           esito=$?
           python ../motori/strumenti/salva_registro.py attualita /tmp/registro.txt || echo "registro non salvato"
           echo "esito: $esito"
