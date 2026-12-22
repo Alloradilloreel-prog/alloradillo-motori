@@ -134,12 +134,14 @@ def comando_per(l, dati):
         return (["python", "rubriche/fabbrica_autori/autori.py", solo(campo(dati, "modo", "scansione"), {"scansione", "immagini", "bozza"})],
                 {}, ["rubriche/fabbrica_autori"])
     if n == "richieste":
-        modo = solo(campo(dati, "modo", "controlla"), {"controlla", "bozza", "programma", "plugin", "link", "tipi", "scarica", "sposta"})
+        modo = solo(campo(dati, "modo", "controlla"), {"controlla", "bozza", "programma", "plugin", "link", "tipi", "scarica", "sposta", "foto", "uscite"})
         rid = campo(dati, "id")
         if rid and not re.fullmatch(r"[A-Za-z0-9_\-]+", rid):
             raise ValueError("id non valido")
         if modo == "sposta":  # 22/12/2026: anticipa o sposta articoli programmati
             return ["python", "-u", "rubriche/fabbrica_contenuti/sposta_date.py", rid], {}, ["rubriche/fabbrica_contenuti/richieste"]
+        if modo in ("foto", "uscite"):  # 22/12/2026: foto candidate da Commons (Claude le guarda) e conto delle uscite, gratis
+            return ["python", "-u", "rubriche/fabbrica_contenuti/%s.py" % {"foto": "cerca_foto", "uscite": "conta_uscite"}[modo]] + ([rid] if rid else []), {}, ["rubriche/fabbrica_contenuti/richieste"]
         if modo in ("plugin", "link", "tipi", "scarica"):
             return ["python", "-u", "rubriche/fabbrica_contenuti/anteprima_sito.py", modo] + ([rid] if rid else []), {}, ["rubriche/fabbrica_contenuti/richieste"]
         return ["python", "-u", "rubriche/fabbrica_contenuti/pubblica_richiesta.py", rid, modo], {}, ["rubriche/fabbrica_contenuti/richieste"]
