@@ -26,13 +26,18 @@ jobs:
         token: ${{ secrets.REEL_TOKEN }}
         sparse-checkout: |
           yt_alloradillo.py
+          commenti.py
           yt_alloradillo
         sparse-checkout-cone-mode: false
     - name: Carica i video in coda (registro completo nel repo privato)
       env:
         YT_CAM_CLIENT_ID: ${{ secrets.YT_CAM_CLIENT_ID }}
         YT_CAM_CLIENT_SECRET: ${{ secrets.YT_CAM_CLIENT_SECRET }}
+        GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # risposte ai commenti, stesse regole del Regolatore
+        DATI_TOKEN: ${{ secrets.REEL_TOKEN }}   # avvisi ad Andrea (issue nel repo privato)
+        REPO_DATI: Alloradilloreel-prog/reel-alloradillo
       run: |
+        python3 -c 'import requests' 2>/dev/null || pip install --quiet requests
         python3 yt_alloradillo.py > /tmp/registro.txt 2>&1; rc=$?
         grep -c CARICATO /tmp/registro.txt || true
         echo "esito: $rc"
