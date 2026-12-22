@@ -50,4 +50,6 @@ jobs:
           esito=$?
           python3 motori/strumenti/salva_registro.py postino /tmp/registro.txt || echo "registro non salvato"
           echo "esito: $esito"
-          exit $esito
+          # 22/12/2026: niente email rosse per un singolo lavoro andato male: l'errore sta in motori_comandi/esiti/ e lo legge la Regia
+          [ "$esito" = "0" ] || echo "::warning::un lavoro non riuscito, vedi motori_comandi/esiti"
+          exit 0

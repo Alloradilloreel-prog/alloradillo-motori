@@ -19,9 +19,14 @@ Nel registro pubblico solo numeri: i dettagli vanno nel registro salvato nel pri
 import base64, datetime, json, os, re, subprocess, sys, urllib.error, urllib.request
 
 PRIV = "Alloradilloreel-prog/agenti-gemini"
-SEGNALIBRI = "registri_motori/segnalibri.json"
+# DUE CORSIE (22/12/2026, Andrea 18:11): «veloce» = pubblicazioni e correzioni di articoli, mai in coda dietro ai lavori lunghi;
+# «lenta» = tutto il resto. Ognuna ha i suoi segnalibri, così non si pestano i piedi.
+VELOCE = os.environ.get("CORSIA") == "veloce"
+SEGNALIBRI = "registri_motori/segnalibri_veloci.json" if VELOCE else "registri_motori/segnalibri.json"
 OSSERVATI = {"coerenza_immagini": "sentinella/coerenza_immagini/richiesta.json", "motore": "rubriche/motore/coda"}
-COMANDI = ["pagine_autore", "coerenza_immagini", "motore", "richieste", "attualita", "controllo_testi", "posta_redazione", "rinfresco"]
+if VELOCE:  # bozze corrette: prima lo facevano i workflow «push» del privato, fermi per i minuti finiti
+    OSSERVATI = {"attualita": "attualita/bozze", "rubriche": "rubriche/bozze"}
+COMANDI = ["richieste", "attualita", "rubriche"] if VELOCE else ["pagine_autore", "coerenza_immagini", "motore", "controllo_testi", "posta_redazione", "rinfresco"]
 MARCA = "[postino]"
 
 
@@ -137,8 +142,10 @@ def comando_per(l, dati):
             return ["python", "-u", "rubriche/fabbrica_contenuti/anteprima_sito.py", modo] + ([rid] if rid else []), {}, ["rubriche/fabbrica_contenuti/richieste"]
         return ["python", "-u", "rubriche/fabbrica_contenuti/pubblica_richiesta.py", rid, modo], {}, ["rubriche/fabbrica_contenuti/richieste"]
     if n == "attualita":  # 14/12/2026: correzioni di «Ecco perché» (attualita/bozze/*.json con stato aggiorna/approvato/ritira)
-        solo(campo(dati, "modo", "applica"), {"applica"})
+        solo(campo(dati, "modo", "applica") if l["tipo"] == "comando" else "applica", {"applica"})
         return ["python", "-u", "attualita/attualita.py", "applica"], {}, []
+    if n == "rubriche":  # 22/12/2026: correzioni in rubriche/bozze/*.json (fase «applica» di rubriche.py)
+        return ["python", "-u", "rubriche/rubriche.py", "applica"], {}, []
     if n == "controllo_testi":  # 14/12/2026 (caso Munch): controllo articoli usciti, regola ARTICOLO_MODELLO.md
         arg = ["python", "-u", "regole_comuni/controllo_testi_sito.py"]
         ids = lista_id(campo(dati, "ids"))
