@@ -16,11 +16,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { repository: Alloradilloreel-prog/reel-alloradillo, token: "${{ secrets.REEL_TOKEN }}", path: reel, sparse-checkout: diffusione }
+      # Testi Substack del giorno (Andrea 23/12/2026). Se manca, i gruppi partono lo stesso.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: rubriche/fabbrica_substack }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Conferme, email, registro
         env:
           REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
+          SUBSTACK_DIR: ${{ github.workspace }}/ag/rubriche/fabbrica_substack
         run: |
           set -e
           cd reel
