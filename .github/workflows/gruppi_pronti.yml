@@ -1,0 +1,33 @@
+name: Gruppi pronti (post del giorno nella posta di Andrea)
+# 23/12/2026: ogni mattina una email con i post dei gruppi Facebook già pronti da incollare. Niente Claude, Mac o Chrome.
+# Codice, coda e registro stanno nel repo privato (reel-alloradillo/diffusione). Qui si stampano solo numeri.
+# Secondo orario = ripresa se il primo salta: una sola email al giorno.
+on:
+  schedule:
+    - cron: "13 8 * * *"     # 09:13 Roma
+    - cron: "43 10 * * *"    # 11:43
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: gruppi_pronti, cancel-in-progress: false }
+jobs:
+  manda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/reel-alloradillo, token: "${{ secrets.REEL_TOKEN }}", path: reel, sparse-checkout: diffusione }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Conferme, email, registro
+        env:
+          REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
+        run: |
+          set -e
+          cd reel
+          python3 -u diffusione/gruppi_mail.py
+          git config user.name "gruppi"; git config user.email "postino@users.noreply.github.com"
+          git add diffusione/coda_gruppi.json diffusione/gruppi.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "[auto] gruppi: email del giorno e conferme"
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 8; done
+          exit 1
