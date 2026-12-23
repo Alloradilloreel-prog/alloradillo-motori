@@ -1,21 +1,31 @@
 name: Invitatore (email da redazione@ via SMTP Hostinger)
-# 19/12/2026 (Andrea 17/12, chat «riprendi newsletter»): motore d'invio dell'Invitatore nostro.
-# Solo a mano. OGGI fa solo la PROVA verso una casella di Andrea; la modalità «gruppo» si ferma da sola
-# finché non ci sono POSTA PRONTA della Regia + sì di Andrea al testo del segmento (vedi codice nel repo privato:
-# agenti-gemini/newsletter/invitatore/invitatore.py). Registro pubblico: solo esiti, mai indirizzi.
+# 23/12/2026: aggiunto il CONTATTO 1. Giorni, numeri e destinatari stanno SOLO nel repo privato
+# (agenti-gemini/newsletter/invitatore/approvazioni.json): fuori da quei giorni il lavoro si ferma da solo.
+# Più orari nello stesso giorno = ripresa: chi ha già ricevuto è nel registro e non riceve due volte.
+# Registro pubblico: solo esiti e numeri, mai indirizzi.
 on:
+  schedule:
+    - cron: "11 8 27-31 12 *"    # 09:11 Roma
+    - cron: "41 9 27-31 12 *"    # 10:41
+    - cron: "11 12 27-31 12 *"   # 13:11
+    - cron: "11 15 27-31 12 *"   # 16:11
   workflow_dispatch:
     inputs:
       modo:
-        description: "prova (gruppo non attivo)"
+        description: "prova = una email a Andrea; contatto1 = invio vero, solo nei giorni approvati"
         type: choice
-        options: [prova]
+        options: [prova, contatto1]
         default: prova
       a:
         description: "casella di Andrea per la prova"
         type: choice
         options: [collezioneam, andrea]
-        default: collezioneam
+        default: andrea
+      modello:
+        description: "modello della prova"
+        type: choice
+        options: [contatto1, tecnica]
+        default: contatto1
       secco:
         description: "1 = compone e controlla senza inviare"
         required: false
@@ -25,25 +35,44 @@ concurrency: { group: invitatore, cancel-in-progress: false }
 jobs:
   invia:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 180
+    env:
+      REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
         with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Invia (prova)
+      - name: Prova
+        if: github.event_name == 'workflow_dispatch' && inputs.modo == 'prova'
         env:
-          REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
           A: ${{ inputs.a }}
+          MODELLO: ${{ inputs.modello }}
           SECCO: ${{ inputs.secco }}
         run: |
           set -e
           cd ag
-          if [ "$SECCO" = "1" ]; then python3 -u newsletter/invitatore/invitatore.py prova --a "$A" --secco; exit 0; fi
-          python3 -u newsletter/invitatore/invitatore.py prova --a "$A"
-          git config user.name "invitatore"
-          git config user.email "postino@users.noreply.github.com"
+          ARG=""; if [ "$SECCO" = "1" ]; then ARG="--secco"; fi
+          python3 -u newsletter/invitatore/invitatore.py prova --a "$A" --modello "$MODELLO" $ARG
+          git config user.name "invitatore"; git config user.email "postino@users.noreply.github.com"
           git add newsletter/invitatore/registro.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -q -m "[auto] invitatore: registro prova"
           for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && break; sleep 5; done
+      - name: Contatto 1
+        if: github.event_name == 'schedule' || inputs.modo == 'contatto1'
+        run: |
+          cd ag
+          git config user.name "invitatore"; git config user.email "postino@users.noreply.github.com"
+          for giro in $(seq 1 30); do
+            git pull --rebase --autostash -q || exit 1
+            python3 -u newsletter/invitatore/invitatore.py gruppo --segmento contatto1; RC=$?
+            if [ -n "$(git status --porcelain newsletter/contatto1/stato.json)" ]; then
+              git add newsletter/contatto1/stato.json
+              git commit -q -m "[auto] contatto 1: registro invii"
+              OK=0; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && OK=1 && break; sleep 10; done
+              if [ "$OK" = "0" ]; then echo "registro non salvato: mi fermo per non mandare doppioni"; exit 1; fi
+            fi
+            if [ "$RC" = "7" ] || [ "$RC" = "6" ]; then exit 0; fi
+            if [ "$RC" != "0" ]; then exit "$RC"; fi
+          done
