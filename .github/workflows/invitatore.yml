@@ -5,10 +5,11 @@ name: Invitatore (email da redazione@ via SMTP Hostinger)
 # Registro pubblico: solo esiti e numeri, mai indirizzi.
 on:
   schedule:
-    - cron: "11 8 27-31 12 *"    # 09:11 Roma
-    - cron: "41 9 27-31 12 *"    # 10:41
-    - cron: "11 12 27-31 12 *"   # 13:11
-    - cron: "11 15 27-31 12 *"   # 16:11
+    - cron: "11 8 27-30 12 *"    # 09:11 Roma
+    - cron: "41 9 27-30 12 *"    # 10:41
+    - cron: "11 12 27-30 12 *"   # 13:11
+    - cron: "11 15 27-30 12 *"   # 16:11
+    - cron: "11 8,12,15 1 1 *"     # 1 gennaio: 09:11, 13:11, 16:11 (il 31/12 niente, Andrea)
   workflow_dispatch:
     inputs:
       modo:
