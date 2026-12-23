@@ -1,0 +1,41 @@
+name: Testi dei lettori (pagina ed email all'autore)
+# 23/12/2026. Tutto si decide nel repo privato (agenti-gemini/lettori/coda.json): senza gli ok non parte nulla.
+# Prima dell'invio si salva «in invio»: se il salvataggio non riesce, l'email non parte (mai doppioni).
+# Registro pubblico: solo esiti, mai indirizzi o testi.
+on:
+  schedule:
+    - cron: "3 8,12,16 * * *"   # 09:03, 13:03, 17:03 Roma (ora solare)
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: testi-lettori, cancel-in-progress: false }
+jobs:
+  testi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      WP_USER: ${{ secrets.WP_USER }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+      REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow==11.0.0 "opencv-python-headless==4.10.0.84"
+      - name: Prepara, salva, spedisci, salva
+        run: |
+          cd ag
+          git config user.name "testi-lettori"; git config user.email "postino@users.noreply.github.com"
+          salva() {
+            git add lettori/coda.json
+            if git diff --cached --quiet; then return 0; fi
+            git commit -q -m "[auto] testi dei lettori: $1"
+            for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && return 0; sleep 10; done
+            return 1
+          }
+          python3 -u lettori/testi_automatici.py secco || exit 1
+          python3 -u lettori/testi_automatici.py prepara && E1=0 || E1=$?
+          salva "preparazione" || { echo "stato non salvato: nessun invio"; exit 1; }
+          python3 -u lettori/testi_automatici.py spedisci && E2=0 || E2=$?
+          salva "invio" || { echo "stato dell'invio non salvato"; exit 1; }
+          exit $((E1 + E2))
