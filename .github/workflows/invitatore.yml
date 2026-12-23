@@ -74,7 +74,7 @@ jobs:
           git config user.name "invitatore"; git config user.email "postino@users.noreply.github.com"
           for giro in $(seq 1 30); do
             git pull --rebase --autostash -q || exit 1
-            python3 -u newsletter/invitatore/invitatore.py gruppo --segmento contatto1; RC=$?
+            python3 -u newsletter/invitatore/invitatore.py gruppo --segmento contatto1 && RC=0 || RC=$?
             if [ -n "$(git status --porcelain newsletter/contatto1/stato.json)" ]; then
               git add newsletter/contatto1/stato.json
               git commit -q -m "[auto] contatto 1: registro invii"
