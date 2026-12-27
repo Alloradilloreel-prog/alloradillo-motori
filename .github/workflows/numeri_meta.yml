@@ -1,0 +1,38 @@
+name: Numeri Meta (settimanale)
+# Deciso da Andrea il 27/12/2026 20:49: i numeri per gli studi della Regia si leggono da soli. Sola lettura.
+# Codice e dati nel repo privato agenti-gemini (regia/numeri/); qui solo l'esito.
+on:
+  schedule:
+    - cron: "23 3 * * 1"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency: { group: numeri-meta, cancel-in-progress: false }
+jobs:
+  raccolta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with:
+          repository: Alloradilloreel-prog/agenti-gemini
+          token: ${{ secrets.AGENTI_TOKEN }}
+          path: ag
+          sparse-checkout: regia/numeri
+      - name: Leggi e salva
+        env:
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: |
+          set +e
+          cd ag
+          python3 regia/numeri/raccogli_meta.py > /tmp/registro.txt 2>&1
+          esito=$?
+          git config user.name "numeri-bot"; git config user.email "numeri-bot@users.noreply.github.com"
+          git add regia/numeri >> /tmp/registro.txt 2>&1
+          git diff --cached --quiet || { git commit -qm "[auto] numeri Meta $(date +%F)" >> /tmp/registro.txt 2>&1; for i in 1 2 3; do git pull -q --rebase >> /tmp/registro.txt 2>&1 && git push -q >> /tmp/registro.txt 2>&1 && break; sleep 5; done; }
+          python3 ../motori/strumenti/salva_registro.py numeri_meta /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito
