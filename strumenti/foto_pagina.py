@@ -20,6 +20,11 @@ with sync_playwright() as pw:
         g.on("pageerror", lambda e: err.append(str(e)[:200]))
         r = g.goto(u, wait_until="domcontentloaded", timeout=60000); g.wait_for_timeout(5000)
         d = {"stato": r.status, "titolo": g.title(), "errori_js": err}
+        for t in ("Continua senza accettare", "Continue without accepting"):  # cookie: sempre il rifiuto
+            try:
+                g.get_by_text(t, exact=True).first.click(timeout=2500); d["cookie"] = "rifiutati"; g.wait_for_timeout(800); break
+            except Exception:
+                pass
         alt = g.evaluate("document.documentElement.scrollHeight")
         for y in range(0, alt, 700):
             g.evaluate(f"window.scrollTo(0,{y})"); g.wait_for_timeout(120)
