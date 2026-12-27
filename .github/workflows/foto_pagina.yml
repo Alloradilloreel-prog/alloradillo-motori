@@ -1,6 +1,8 @@
 name: Foto di una pagina pubblica (controllo a occhio)
 # Creato il 27/12/2026. Apre UNA pagina di alloradillo.com su telefono e computer, blocca pubblicita' e statistiche,
 # fa le foto e prova i pulsanti dell'articolo. Non scrive nulla sul sito e non usa chiavi.
+# Le foto finiscono nel ramo «foto-pagine» di questo repo, che contiene solo l'ultima prova.
+concurrency: { group: foto-pagina, cancel-in-progress: false }
 on:
   workflow_dispatch:
     inputs:
@@ -8,7 +10,7 @@ on:
         description: "Pagina di alloradillo.com"
         required: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   foto:
     runs-on: ubuntu-latest
@@ -19,9 +21,10 @@ jobs:
       - run: python3 strumenti/foto_pagina.py
         env:
           PAGINA: ${{ inputs.url }}
-      - uses: actions/upload-artifact@v4
+      - name: Salva le foto nel ramo foto-pagine
         if: always()
-        with:
-          name: foto
-          path: foto/
-          retention-days: 3
+        run: |
+          test -d foto || exit 0
+          git config user.name "foto-pagina"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan foto-pagine; git rm -rqf --cached . ; git add -f foto
+          git commit -qm "Ultima prova"; git push -qf origin foto-pagine
