@@ -1,0 +1,27 @@
+name: Foto di una pagina pubblica (controllo a occhio)
+# Creato il 27/12/2026. Apre UNA pagina di alloradillo.com su telefono e computer, blocca pubblicita' e statistiche,
+# fa le foto e prova i pulsanti dell'articolo. Non scrive nulla sul sito e non usa chiavi.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Pagina di alloradillo.com"
+        required: true
+permissions:
+  contents: read
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright && playwright install --with-deps chromium
+      - run: python3 strumenti/foto_pagina.py
+        env:
+          PAGINA: ${{ inputs.url }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto
+          path: foto/
+          retention-days: 3
