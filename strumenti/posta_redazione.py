@@ -22,7 +22,7 @@ NOSTRI = {"redazione@alloradillo.com", "newsletter@alloradillo.com"}
 MAX_PER_GIRO = 200
 
 PAROLE_PRIVACY = [
-    r"cancell", r"rimuov", r"elimin", r"togliet", r"toglier", r"non (mi |ci )?(contatt|scriv)", r"disiscri",
+    r"cancell", r"rimuov", r"elimin", r"togliet", r"toglier", r"non (mi |ci )?(contatt|scriv)", r"disiscri", r"annull\w* (la |l.)?(mia )?iscrizion",
     r"opposizion", r"mi oppongo", r"ci opponiamo",
     r"unsubscribe", r"remove (me|us|my)", r"stop (sending|emailing)", r"do not (contact|email|write)", r"delete (my|our)",
     r"d[ée]sinscri", r"supprim", r"ne plus (recevoir|nous)", r"darse de baja", r"\bbaja\b", r"borrar", r"abmelden", r"l[öo]schen",
@@ -87,7 +87,7 @@ def classifica(da, oggetto, nuovo):
         return "nostro"
     if re.search(r"mailer-daemon|postmaster|mail delivery|undeliver|non recapitat|delivery status", d + " " + oggetto, re.I):
         return "rimbalzo"
-    if RX_PRIVACY.search(oggetto) or RX_PRIVACY.search(nuovo[:1500]) or RX_SOLO_NO.match(nuovo[:40] or "x"):
+    if RX_SOLO_NO.match(oggetto.strip() or "x") or RX_PRIVACY.search(oggetto) or RX_PRIVACY.search(nuovo[:1500]) or RX_SOLO_NO.match(nuovo[:40] or "x"):
         return "privacy"
     if RX_DATI.search(oggetto) or RX_DATI.search(nuovo[:1500]):
         return "dati"
