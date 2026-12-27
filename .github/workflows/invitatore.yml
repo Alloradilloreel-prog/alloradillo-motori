@@ -25,7 +25,7 @@ on:
       modello:
         description: "modello della prova"
         type: choice
-        options: [contatto1, testi, tecnica]
+        options: [contatto1, testi, tecnica, freno]
         default: contatto1
       secco:
         description: "1 = compone e controlla senza inviare"
