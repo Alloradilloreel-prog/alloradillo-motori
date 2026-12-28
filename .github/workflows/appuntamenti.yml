@@ -1,0 +1,55 @@
+name: Appuntamenti per email (poesia, gioco, domenica)
+# 28/12/2026. Tutto si decide nel repo privato (agenti-gemini/newsletter/appuntamenti/): senza gli ok di approvazioni.json non parte nulla.
+# Il registro si salva PRIMA dell'invio: se il salvataggio non riesce, le email non partono (mai doppioni).
+# Registro pubblico: solo numeri, mai indirizzi.
+on:
+  schedule:
+    - cron: "37 5 * * *"   # 06:37 Roma (ora solare)
+    - cron: "23 7 * * *"   # 08:23: ripresa per chi si è aggiunto o se il primo giro non è partito
+  workflow_dispatch:
+    inputs:
+      modo:
+        type: choice
+        options: [secco, prova]
+        default: secco
+      tipo:
+        description: "per la prova ad Andrea"
+        type: choice
+        options: [poesia, gioco, domenica]
+        default: poesia
+permissions: {}
+concurrency: { group: appuntamenti, cancel-in-progress: false }
+jobs:
+  invia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      WP_USER: ${{ secrets.WP_USER }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+      REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Prova o controllo a secco
+        if: github.event_name == 'workflow_dispatch'
+        env: { MODO: "${{ inputs.modo }}", TIPO: "${{ inputs.tipo }}" }
+        run: python3 -u ag/newsletter/appuntamenti/appuntamenti.py "$MODO" "$TIPO"
+      - name: Prepara, salva, spedisci, salva
+        if: github.event_name == 'schedule'
+        run: |
+          cd ag
+          git config user.name "appuntamenti"; git config user.email "postino@users.noreply.github.com"
+          salva() {
+            git add newsletter/appuntamenti
+            if git diff --cached --quiet; then return 0; fi
+            git commit -q -m "[auto] appuntamenti: $1"
+            for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && return 0; sleep 10; done
+            return 1
+          }
+          python3 -u newsletter/appuntamenti/appuntamenti.py prepara || exit 1
+          salva "preparazione" || { echo "registro non salvato: nessun invio"; exit 1; }
+          python3 -u newsletter/appuntamenti/appuntamenti.py spedisci && E=0 || E=$?
+          salva "invio" || { echo "registro dell'invio non salvato"; exit 1; }
+          exit $E

@@ -87,6 +87,9 @@ def classifica(da, oggetto, nuovo):
         return "nostro"
     if re.search(r"mailer-daemon|postmaster|mail delivery|undeliver|non recapitat|delivery status", d + " " + oggetto, re.I):
         return "rimbalzo"
+    # avvisi automatici (Substack e simili): il loro «annulla iscrizione» non è una richiesta di una persona (28/12/2026)
+    if re.match(r"(no-?reply|do-?not-?reply|notifications?)@", d):
+        return "altro"
     if RX_SOLO_NO.match(oggetto.strip() or "x") or RX_PRIVACY.search(oggetto) or RX_PRIVACY.search(nuovo[:1500]) or RX_SOLO_NO.match(nuovo[:40] or "x"):
         return "privacy"
     if RX_DATI.search(oggetto) or RX_DATI.search(nuovo[:1500]):
