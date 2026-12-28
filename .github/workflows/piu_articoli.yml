@@ -1,10 +1,11 @@
 name: Più articoli (solo IA gratuite)
 # 22/12/2026, richiesta di Andrea: articoli in più ogni giorno senza consumi. Codice e dati nel repo privato; qui solo l'esito.
-# Dopo le 9:00 di Roma, quando si rinnovano le quote gratuite del giorno.
+# Due giri dopo le 9:00 di Roma (quote gratuite nuove) e uno alle 06:40 che usa solo quelle avanzate.
 on:
   schedule:
     - cron: "25 9 * * *"
     - cron: "25 14 * * *"
+    - cron: "40 5 * * *"   # 06:40 Roma (29/12/2026, Andrea «ne farei di più, senza ridurre niente di altro»): 2 poesie in più con le quote gratuite AVANZATE prima che si rinnovino alle 9
   workflow_dispatch:
     inputs:
       quanti:
@@ -37,7 +38,8 @@ jobs:
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.AGENTI_TOKEN }}
           AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
-          QUANTI: ${{ inputs.quanti }}
+          QUANTI: ${{ inputs.quanti || (github.event.schedule == '40 5 * * *' && '2') || '3' }}
+          SOLO: ${{ github.event.schedule == '40 5 * * *' && 'poesia' || '' }}
           PROVA: ${{ inputs.prova }}
         run: |
           set +e
