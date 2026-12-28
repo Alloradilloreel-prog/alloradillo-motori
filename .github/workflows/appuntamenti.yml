@@ -10,7 +10,7 @@ on:
     inputs:
       modo:
         type: choice
-        options: [secco, prova]
+        options: [secco, prova, modulo]
         default: secco
       tipo:
         description: "per la prova ad Andrea"
