@@ -61,8 +61,12 @@ jobs:
         python-version: '3.12'
     - name: Che sfida c'è oggi?
       id: oggi
+      # 28/12/2026: genera_sfide.py importa subito PIL e numpy; senza installarli prima il numero restava vuoto,
+      # il giro saltava la pubblicazione e risultava verde (persi 26, 27 e 28/12).
       run: |
-        echo "n=$(python genera_sfide.py oggi)" >> "$GITHUB_OUTPUT"
+        pip install -q numpy pillow
+        n=$(python genera_sfide.py oggi)
+        echo "n=$n" >> "$GITHUB_OUTPUT"
         echo "giorno=$(TZ=Europe/Rome date +%F)" >> "$GITHUB_OUTPUT"
       shell: bash /tmp/esegui.sh {0}
     - name: ffmpeg (veloce)
