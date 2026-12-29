@@ -26,6 +26,7 @@ jobs:
         token: ${{ secrets.REEL_TOKEN }}
         sparse-checkout: |
           yt_alloradillo.py
+          controllo_audio.py
           commenti.py
           yt_alloradillo
         sparse-checkout-cone-mode: false
