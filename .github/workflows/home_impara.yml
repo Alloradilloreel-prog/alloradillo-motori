@@ -1,0 +1,41 @@
+name: Home che impara (dati del lunedì)
+# Copia PUBBLICA di agenti-gemini/.github/workflows/home_impara.yml, parte «raccogli» (29/12/2026: nel privato i minuti gratuiti sono finiti, falliti il 21 e il 28/12).
+# Codice e dati nel repo privato (home_impara/); qui solo l'esito. Sola lettura del sito, 0 €. Raccoglie anche i clic verso i nostri libri.
+on:
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency: { group: ag-home-impara, cancel-in-progress: false }
+jobs:
+  raccolta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with:
+          repository: Alloradilloreel-prog/agenti-gemini
+          token: ${{ secrets.AGENTI_TOKEN }}
+          path: ag
+          sparse-checkout: |
+            home_impara
+            rubriche
+      - name: Leggi e salva
+        env:
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+        run: |
+          set +e
+          cd ag
+          python3 home_impara/home_impara.py raccogli > /tmp/registro.txt 2>&1
+          esito=$?
+          git config user.name "home-impara"; git config user.email "home-impara@users.noreply.github.com"
+          git add home_impara/dati >> /tmp/registro.txt 2>&1
+          git diff --cached --quiet || { git commit -qm "[auto] Home che impara: dati $(date +%F)" >> /tmp/registro.txt 2>&1; for i in 1 2 3; do git pull -q --rebase >> /tmp/registro.txt 2>&1 && git push -q >> /tmp/registro.txt 2>&1 && break; sleep 5; done; }
+          python3 ../motori/strumenti/salva_registro.py home_impara /tmp/registro.txt || echo "registro non salvato"
+          echo "esito: $esito"
+          exit $esito
