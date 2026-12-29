@@ -13,7 +13,7 @@ name: Reel CAM su YouTube
       modo:
         description: "autorizza = salva l'autorizzazione (serve il codice) | canale = controlla solo l'accesso | prova = monta ma non carica | privato = carica 1 video PRIVATO | giro = giro normale"
         type: choice
-        options: [autorizza, canale, prova, privato, giro]
+        options: [autorizza, canale, prova, privato, giro, pronto]
         default: canale
       ig:
         description: ID del reel Instagram (per «privato»; vuoto = il primo disponibile)
@@ -21,6 +21,10 @@ name: Reel CAM su YouTube
         default: ''
       codice:
         description: Solo per «autorizza» – incolla l'indirizzo http://localhost/?...code=... (o solo il codice)
+        required: false
+        default: ''
+      pronto:
+        description: Solo per «pronto» – cam_yt/NOME.json (video già approvato da Andrea, esce subito pubblico)
         required: false
         default: ''
 permissions:
@@ -87,19 +91,21 @@ jobs:
         MODO: ${{ inputs.modo || 'giro' }}
         IG: ${{ inputs.ig }}
         CODICE: ${{ inputs.codice }}
+        PRONTO: ${{ inputs.pronto }}
       run: |
         if [ -n "$CODICE" ]; then MODO=autorizza; fi   # se c'è il codice, è sempre un'autorizzazione
         if [ -z "$YT_CAM_REFRESH_TOKEN" ] && [ ! -f yt_cam_token.enc ] && [ "$MODO" = "giro" ]; then echo "segreti YouTube non ancora inseriti: giro saltato"; exit 0; fi
         case "$MODO" in
           autorizza) python yt_cam.py --autorizza "$CODICE" ;;
           canale) python yt_cam.py --canale ;;
+          pronto) python yt_cam.py --pronto "$PRONTO" ;;
           prova) python yt_cam.py --prova ${IG:+--ig "$IG"} ;;
           privato) python yt_cam.py --privato ${IG:+--ig "$IG"} ;;
           *) python yt_cam.py ;;
         esac
       shell: bash /tmp/esegui.sh {0}
     - name: Salva lo stato
-      if: ${{ always() && ((inputs.modo || 'giro') == 'giro' || inputs.modo == 'privato' || inputs.modo == 'autorizza' || inputs.codice != '') }}
+      if: ${{ always() && ((inputs.modo || 'giro') == 'giro' || inputs.modo == 'privato' || inputs.modo == 'pronto' || inputs.modo == 'autorizza' || inputs.codice != '') }}
       run: |
         git config user.name "reel-bot"
         git config user.email "reel-bot@users.noreply.github.com"
