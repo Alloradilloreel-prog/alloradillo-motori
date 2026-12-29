@@ -147,4 +147,18 @@ function apin3_feed() {
     exit;
 }
 add_action( 'do_feed_apin', 'apin3_feed', 1 );
+// Diagnosi, solo amministratore: /wp-admin/?apin=schede (svuota anche la memoria di 30 minuti)
+add_action( 'admin_init', function () {
+    if ( ! isset( $_GET['apin'] ) || 'schede' !== $_GET['apin'] || ! current_user_can( 'manage_options' ) ) { return; }
+    delete_transient( 'apin3_json' );
+    $t = microtime( true );
+    $r = wp_remote_get( APIN3_JSON . 'feed.json', array( 'timeout' => 10 ) );
+    $h = 'Lettura elenco: ' . ( is_wp_error( $r ) ? 'ERRORE ' . $r->get_error_message() : 'codice ' . wp_remote_retrieve_response_code( $r ) . ', ' . strlen( wp_remote_retrieve_body( $r ) ) . ' caratteri' ) . ', secondi ' . round( microtime( true ) - $t, 1 );
+    foreach ( array_keys( apin_sezioni() ) as $s ) {
+        $b = 3;
+        $h .= '<br>' . esc_html( $s ) . ': ';
+        foreach ( apin3_schede( $s ) as $c ) { $u = apin3_foto_scheda( $c['id'], $b ); $h .= esc_html( $c['id'] . ' ' . $c['dal'] . ( $u ? ' foto ok' : ' FOTO MANCANTE' ) ) . '; '; }
+    }
+    wp_die( $h, 'Pinterest schede', array( 'response' => 200 ) );
+} );
 }
