@@ -19,7 +19,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q playwright pillow && playwright install --with-deps chromium
-      - run: python3 strumenti/pin.py
+      - name: Disegna e consegna al sito
+        env:
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+        run: python3 strumenti/pin.py
       - name: Salva
         run: |
           git config user.name "alloradillo-motori"; git config user.email "motori@users.noreply.github.com"

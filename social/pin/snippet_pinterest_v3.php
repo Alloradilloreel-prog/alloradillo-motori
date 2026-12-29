@@ -1,46 +1,57 @@
 // ===== PINTEREST v3 (29/12/2026) - in coda allo snippet WPCode 22600. Per spegnerlo: togliere da qui in giu'.
 // Sorgente: agenti-gemini/rubriche/pinterest_alloradillo/snippet_pinterest_v3.php
-// 1) in testa a ogni feed le schede di alloradillo-motori/social/pin/feed.json; 2) grafica nuova e testi migliori
+// Le schede le CONSEGNA ogni notte il programma pin.yml (alloradillo-motori): Altervista non lascia leggere GitHub dal sito.
+// 1) in testa a ogni feed le schede consegnate; 2) grafica nuova e testi migliori
 // per gli articoli dal 30/12; 3) gli articoli gia' usciti restano identici, cosi' Pinterest non li ripubblica.
 if ( ! function_exists( 'apin3_schede' ) ) {
 define( 'APIN3_DAL', '2026-12-30 00:00:00' );
-define( 'APIN3_JSON', 'https://raw.githubusercontent.com/Alloradilloreel-prog/alloradillo-motori/main/social/pin/' );
 
 function apin3_schede( $sezione ) {
-    $j = get_transient( 'apin3_json' );
-    if ( false === $j ) {
-        $r = wp_remote_get( APIN3_JSON . 'feed.json', array( 'timeout' => 10 ) );
-        $j = ( ! is_wp_error( $r ) && 200 === (int) wp_remote_retrieve_response_code( $r ) ) ? wp_remote_retrieve_body( $r ) : '';
-        if ( is_array( json_decode( $j, true ) ) ) {
-            update_option( 'apin3_ultimo', $j, false );
-        } else {
-            $j = (string) get_option( 'apin3_ultimo', '' );
-        }
-        set_transient( 'apin3_json', $j, 30 * MINUTE_IN_SECONDS );
-    }
-    $d = json_decode( $j, true );
+    $d = get_option( 'apin3_schede', array() );
     $out = array();
-    foreach ( isset( $d['pin'] ) ? (array) $d['pin'] : array() as $p ) {
-        if ( empty( $p['id'] ) || ! preg_match( '/^[a-z0-9-]+$/', $p['id'] ) || ( $p['sezione'] ?? '' ) !== $sezione ) { continue; }
-        if ( ( $p['dal'] ?? '9999' ) > current_time( 'Y-m-d' ) || 0 !== strpos( $p['link'] ?? '', home_url( '/' ) ) ) { continue; }
+    foreach ( is_array( $d ) ? $d : array() as $p ) {
+        if ( ( $p['sezione'] ?? '' ) !== $sezione || ( $p['dal'] ?? '9999' ) > current_time( 'Y-m-d' ) ) { continue; }
+        if ( 0 !== strpos( $p['link'] ?? '', home_url( '/' ) ) || ! preg_match( '/^[a-z0-9-]{1,40}$/', $p['id'] ?? '' ) ) { continue; }
         $out[] = $p;
     }
     return array_slice( $out, 0, 25 );
 }
 
-function apin3_foto_scheda( $id, &$budget ) {
+function apin3_foto_scheda( $id ) {
     $d = apin_cartella();
-    $f = '/pin-' . $id . '.jpg';
-    if ( ! file_exists( $d['dir'] . $f ) ) {
-        if ( $budget-- <= 0 ) { return ''; }
-        $r = wp_remote_get( APIN3_JSON . 'img/' . $id . '.jpg', array( 'timeout' => 15 ) );
-        $b = is_wp_error( $r ) ? '' : wp_remote_retrieve_body( $r );
-        $m = $b ? @getimagesizefromstring( $b ) : false;
-        if ( ! $m || 1000 !== $m[0] || 1500 !== $m[1] || 'image/jpeg' !== $m['mime'] ) { return ''; }
-        file_put_contents( $d['dir'] . $f, $b );
-    }
-    return $d['url'] . $f;
+    return file_exists( $d['dir'] . '/pin-' . $id . '.jpg' ) ? $d['url'] . '/pin-' . $id . '.jpg' : '';
 }
+
+// Consegna: POST /wp-json/alloradillo/v1/pin con {pin:[...]} oppure {id, jpg (base64)}. Solo redazione.
+add_action( 'rest_api_init', function () {
+    register_rest_route( 'alloradillo/v1', '/pin', array(
+        'methods' => array( 'GET', 'POST' ),
+        'permission_callback' => function () { return current_user_can( 'edit_others_posts' ); },
+        'callback' => function ( $q ) {
+            $d = apin_cartella();
+            $c = (array) $q->get_json_params();
+            if ( isset( $c['id'], $c['jpg'] ) ) {
+                $b = base64_decode( (string) $c['jpg'], true );
+                $m = $b ? @getimagesizefromstring( $b ) : false;
+                if ( ! preg_match( '/^[a-z0-9-]{1,40}$/', (string) $c['id'] ) || ! $m || 1000 !== $m[0] || 1500 !== $m[1] || 'image/jpeg' !== $m['mime'] ) {
+                    return new WP_Error( 'pin_immagine', 'Immagine non valida', array( 'status' => 400 ) );
+                }
+                file_put_contents( $d['dir'] . '/pin-' . $c['id'] . '.jpg', $b );
+            } elseif ( isset( $c['pin'] ) && is_array( $c['pin'] ) ) {
+                $lista = array();
+                foreach ( array_slice( $c['pin'], 0, 600 ) as $p ) {
+                    $r = array();
+                    foreach ( array( 'id', 'sezione', 'dal', 'link', 'titolo', 'descrizione' ) as $k ) { $r[ $k ] = wp_strip_all_tags( (string) ( $p[ $k ] ?? '' ) ); }
+                    $lista[] = $r;
+                }
+                update_option( 'apin3_schede', $lista, false );
+            }
+            $foto = array();
+            foreach ( (array) glob( $d['dir'] . '/pin-*.jpg' ) as $f ) { $foto[ substr( basename( $f, '.jpg' ), 4 ) ] = md5_file( $f ); }
+            return array( 'schede' => count( (array) get_option( 'apin3_schede', array() ) ), 'foto' => (object) $foto );
+        },
+    ) );
+} );
 
 // Titolo grande in alto su colore pieno, foto intera sotto (mai tagliata se orizzontale).
 function apin3_disegna( $dati, $titolo, $etichetta, $sezione, $font ) {
@@ -118,7 +129,7 @@ function apin3_feed() {
     header( 'Content-Type: application/rss+xml; charset=UTF-8' );
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Alloradillo - ' . apin_x( $s ) . '</title><link>' . esc_url( home_url( '/' ) ) . '</link><description>Alloradillo</description>';
     foreach ( apin3_schede( $s ) as $c ) {
-        $img = apin3_foto_scheda( $c['id'], $budget );
+        $img = apin3_foto_scheda( $c['id'] );
         if ( ! $img ) { continue; }
         echo apin3_voce( $c['titolo'], $c['link'] . $utm . 'scheda-' . $c['id'], 'scheda-' . $c['id'], gmdate( 'D, d M Y 08:00:00 +0000', strtotime( $c['dal'] ) ), $c['descrizione'], $img );
     }
@@ -147,17 +158,13 @@ function apin3_feed() {
     exit;
 }
 add_action( 'do_feed_apin', 'apin3_feed', 1 );
-// Diagnosi, solo amministratore: /wp-admin/?apin=schede (svuota anche la memoria di 30 minuti)
+// Controllo, solo amministratore: /wp-admin/?apin=schede
 add_action( 'admin_init', function () {
     if ( ! isset( $_GET['apin'] ) || 'schede' !== $_GET['apin'] || ! current_user_can( 'manage_options' ) ) { return; }
-    delete_transient( 'apin3_json' );
-    $t = microtime( true );
-    $r = wp_remote_get( APIN3_JSON . 'feed.json', array( 'timeout' => 10 ) );
-    $h = 'Lettura elenco: ' . ( is_wp_error( $r ) ? 'ERRORE ' . $r->get_error_message() : 'codice ' . wp_remote_retrieve_response_code( $r ) . ', ' . strlen( wp_remote_retrieve_body( $r ) ) . ' caratteri' ) . ', secondi ' . round( microtime( true ) - $t, 1 );
+    $h = 'Schede consegnate: ' . count( (array) get_option( 'apin3_schede', array() ) );
     foreach ( array_keys( apin_sezioni() ) as $s ) {
-        $b = 3;
         $h .= '<br>' . esc_html( $s ) . ': ';
-        foreach ( apin3_schede( $s ) as $c ) { $u = apin3_foto_scheda( $c['id'], $b ); $h .= esc_html( $c['id'] . ' ' . $c['dal'] . ( $u ? ' foto ok' : ' FOTO MANCANTE' ) ) . '; '; }
+        foreach ( apin3_schede( $s ) as $c ) { $h .= esc_html( $c['id'] . ' ' . $c['dal'] . ( apin3_foto_scheda( $c['id'] ) ? ' foto ok' : ' FOTO MANCANTE' ) ) . '; '; }
     }
     wp_die( $h, 'Pinterest schede', array( 'response' => 200 ) );
 } );

@@ -2,9 +2,10 @@
 """Schede verticali per Pinterest (1000x1500). Gratis, senza IA.
 1) prende gli articoli «Parola: significato e origine» dal sito e ne fa una scheda da dizionario;
 2) disegna anche le schede scritte in social/pin/coda.json;
-3) scrive social/pin/feed.json, che il sito legge (snippet WPCode 22600) e passa a Pinterest.
+3) scrive social/pin/feed.json e CONSEGNA schede e immagini al sito (snippet WPCode 22600), che le passa a Pinterest.
+   Il sito non puo' leggere GitHub (Altervista risponde 403), per questo la consegna parte da qui.
 Uso: python3 strumenti/pin.py            Prova senza rete: python3 strumenti/pin.py --solo-coda"""
-import datetime as dt, html, json, re, sys, urllib.request
+import base64, datetime as dt, hashlib, html, json, os, re, sys, time, urllib.request
 from pathlib import Path
 B = Path(__file__).resolve().parent.parent / 'social/pin'
 RAW = 'https://raw.githubusercontent.com/Alloradilloreel-prog/alloradillo-motori/main/social/pin/img/'
@@ -75,6 +76,20 @@ def disegna(pin):
         b.close()
     for x in ('_t.html', '_t.png'): (B / x).unlink(missing_ok=True)
     return ok
+def consegna(pin):
+    cred = base64.b64encode(f"{os.environ['WP_USER'].strip()}:{os.environ['WP_APP_PASSWORD'].strip()}".encode()).decode()
+    def chiama(dati=None):
+        r = urllib.request.Request('https://www.alloradillo.com/wp-json/alloradillo/v1/pin' + ('' if dati else f'?v={int(time.time())}'), data=json.dumps(dati).encode() if dati else None,
+            headers={'Authorization': 'Basic ' + cred, 'Content-Type': 'application/json', 'User-Agent': 'AlloradilloMotori/1.0'}, method='POST' if dati else 'GET')
+        return json.load(urllib.request.urlopen(r, timeout=60))
+    sul_sito = dict(chiama()['foto'] or {}); n = 0
+    for x in pin:
+        b = (B / 'img' / (x['id'] + '.jpg')).read_bytes()
+        if sul_sito.get(x['id']) != hashlib.md5(b).hexdigest():
+            chiama({'id': x['id'], 'jpg': base64.b64encode(b).decode()}); n += 1; time.sleep(1)
+    r = chiama({'pin': pin}); foto = dict(r['foto'])
+    assert r['schede'] == len(pin) and all(x['id'] in foto for x in pin), r
+    print(f"consegnate {len(pin)} schede, {n} immagini nuove")
 if __name__ == '__main__':
     fd = B / 'feed.json'; prima = {x['id']: x['dal'] for x in json.loads(fd.read_text('utf8'))['pin']} if fd.exists() else {}
     mano = json.loads((B / 'coda.json').read_text('utf8'))['pin']
@@ -84,3 +99,4 @@ if __name__ == '__main__':
     pin = [{k: x[k][:500] if k == 'descrizione' else x[k] for k in ('id', 'sezione', 'dal', 'articolo', 'link', 'titolo', 'descrizione')} | {'immagine': RAW + x['id'] + '.jpg'} for x in tutti]
     pin.sort(key=lambda x: x['dal'], reverse=True)
     fd.write_text(json.dumps({'pin': pin}, ensure_ascii=False, indent=1), 'utf8'); print(len(pin), 'schede nel feed')
+    if os.environ.get('WP_USER'): consegna(pin)
