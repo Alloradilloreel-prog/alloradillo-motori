@@ -22,21 +22,22 @@ function apin3_foto_scheda( $id ) {
     return file_exists( $d['dir'] . '/pin-' . $id . '.jpg' ) ? $d['url'] . '/pin-' . $id . '.jpg' : '';
 }
 
-// Consegna: POST /wp-json/alloradillo/v1/pin con {pin:[...]} oppure {id, jpg (base64)}. Solo redazione.
+// Consegna: POST /wp-json/alloradillo/v1/pin con {pin:[...]}, oppure ?id=NOME con il file jpg come corpo. Solo redazione.
 add_action( 'rest_api_init', function () {
     register_rest_route( 'alloradillo/v1', '/pin', array(
         'methods' => array( 'GET', 'POST' ),
         'permission_callback' => function () { return current_user_can( 'edit_others_posts' ); },
         'callback' => function ( $q ) {
             $d = apin_cartella();
-            $c = (array) $q->get_json_params();
-            if ( isset( $c['id'], $c['jpg'] ) ) {
-                $b = base64_decode( (string) $c['jpg'], true );
+            $id = (string) $q->get_param( 'id' );
+            $c = '' === $id ? (array) $q->get_json_params() : array();
+            if ( '' !== $id && 'POST' === $q->get_method() ) {
+                $b = $q->get_body();
                 $m = $b ? @getimagesizefromstring( $b ) : false;
-                if ( ! preg_match( '/^[a-z0-9-]{1,40}$/', (string) $c['id'] ) || ! $m || 1000 !== $m[0] || 1500 !== $m[1] || 'image/jpeg' !== $m['mime'] ) {
+                if ( ! preg_match( '/^[a-z0-9-]{1,40}$/', $id ) || ! $m || 1000 !== $m[0] || 1500 !== $m[1] || 'image/jpeg' !== $m['mime'] ) {
                     return new WP_Error( 'pin_immagine', 'Immagine non valida', array( 'status' => 400 ) );
                 }
-                file_put_contents( $d['dir'] . '/pin-' . $c['id'] . '.jpg', $b );
+                file_put_contents( $d['dir'] . '/pin-' . $id . '.jpg', $b );
             } elseif ( isset( $c['pin'] ) && is_array( $c['pin'] ) ) {
                 $lista = array();
                 foreach ( array_slice( $c['pin'], 0, 600 ) as $p ) {

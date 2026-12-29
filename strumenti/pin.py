@@ -5,7 +5,7 @@
 3) scrive social/pin/feed.json e CONSEGNA schede e immagini al sito (snippet WPCode 22600), che le passa a Pinterest.
    Il sito non puo' leggere GitHub (Altervista risponde 403), per questo la consegna parte da qui.
 Uso: python3 strumenti/pin.py            Prova senza rete: python3 strumenti/pin.py --solo-coda"""
-import base64, datetime as dt, hashlib, html, json, os, re, sys, time, urllib.request
+import base64, datetime as dt, hashlib, html, json, os, re, sys, time, urllib.error, urllib.request
 from pathlib import Path
 B = Path(__file__).resolve().parent.parent / 'social/pin'
 RAW = 'https://raw.githubusercontent.com/Alloradilloreel-prog/alloradillo-motori/main/social/pin/img/'
@@ -78,15 +78,23 @@ def disegna(pin):
     return ok
 def consegna(pin):
     cred = base64.b64encode(f"{os.environ['WP_USER'].strip()}:{os.environ['WP_APP_PASSWORD'].strip()}".encode()).decode()
-    def chiama(dati=None):
-        r = urllib.request.Request('https://www.alloradillo.com/wp-json/alloradillo/v1/pin' + ('' if dati else f'?v={int(time.time())}'), data=json.dumps(dati).encode() if dati else None,
-            headers={'Authorization': 'Basic ' + cred, 'Content-Type': 'application/json', 'User-Agent': 'AlloradilloMotori/1.0'}, method='POST' if dati else 'GET')
-        return json.load(urllib.request.urlopen(r, timeout=60))
+    ua = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 AlloradilloBot/1.0 (+https://www.alloradillo.com)'
+    def chiama(dati=None, coda=''):
+        corpo = dati if isinstance(dati, bytes) else json.dumps(dati).encode() if dati else None
+        for attesa in (30, 120, 300, 0):
+            r = urllib.request.Request('https://www.alloradillo.com/wp-json/alloradillo/v1/pin' + (coda or f'?v={int(time.time())}'), data=corpo, method='POST' if corpo else 'GET',
+                headers={'Authorization': 'Basic ' + cred, 'Content-Type': 'image/jpeg' if isinstance(dati, bytes) else 'application/json', 'User-Agent': ua})
+            try:
+                x = json.load(urllib.request.urlopen(r, timeout=90)); time.sleep(2); return x
+            except urllib.error.HTTPError as z:
+                print('sito', z.code, 'riprovo fra', attesa, z.read()[:120])
+                if not attesa or z.code not in (403, 429, 500, 502, 503, 508): raise
+                time.sleep(attesa)
     sul_sito = dict(chiama()['foto'] or {}); n = 0
     for x in pin:
         b = (B / 'img' / (x['id'] + '.jpg')).read_bytes()
         if sul_sito.get(x['id']) != hashlib.md5(b).hexdigest():
-            chiama({'id': x['id'], 'jpg': base64.b64encode(b).decode()}); n += 1; time.sleep(1)
+            chiama(b, '?id=' + x['id']); n += 1
     r = chiama({'pin': pin}); foto = dict(r['foto'])
     assert r['schede'] == len(pin) and all(x['id'] in foto for x in pin), r
     print(f"consegnate {len(pin)} schede, {n} immagini nuove")
