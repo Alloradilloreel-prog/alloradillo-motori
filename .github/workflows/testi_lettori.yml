@@ -39,3 +39,20 @@ jobs:
           python3 -u lettori/testi_automatici.py spedisci && E2=0 || E2=$?
           salva "invio" || { echo "stato dell'invio non salvato"; exit 1; }
           exit $((E1 + E2))
+      - name: Proposte da «Scrivi per Alloradillo» (29/12/2026)
+        if: always()
+        run: |
+          cd ag
+          git config user.name "testi-lettori"; git config user.email "postino@users.noreply.github.com"
+          salva() {
+            git add lettori/proposte.json
+            if git diff --cached --quiet; then return 0; fi
+            git commit -q -m "[auto] proposte: $1"
+            for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && return 0; sleep 10; done
+            return 1
+          }
+          python3 -u lettori/proposte.py prepara && E1=0 || E1=$?
+          salva "preparazione" || { echo "stato non salvato: nessun invio"; exit 1; }
+          python3 -u lettori/proposte.py spedisci && E2=0 || E2=$?
+          salva "invio" || { echo "stato dell'invio non salvato"; exit 1; }
+          exit $((E1 + E2))

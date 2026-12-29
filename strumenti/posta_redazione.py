@@ -4,7 +4,7 @@ e li salva nel repo PRIVATO agenti-gemini per la Regia:
   posta/redazione/arrivi/AAAA-MM.json   un elemento per messaggio (da, oggetto, data, estratto, tipo, azione)
   posta/redazione/stato.json            segnalibro (uidvalidity, ultimo_uid, ultimo giro)
   newsletter/contatti/non_contattare.json  richieste privacy ESEGUITE SUBITO (cancellazione/opposizione/disiscrizione)
-Tipi: privacy | dati | rimbalzo | nostro | altro. «privacy» = l'indirizzo va subito in non_contattare (nel dubbio si
+Tipi: privacy | dati | rimbalzo | nostro | altro | proposta (29/12/2026: articolo mandato da /scrivi-per-alloradillo/, testo intero in «testo»). «privacy» = l'indirizzo va subito in non_contattare (nel dubbio si
 mette: non scrivere a qualcuno è sempre il lato sicuro); «dati» = altra richiesta sui dati (accesso, rettifica,
 domande privacy): nessun blocco, la Regia la tratta al giro stesso con Andrea; la Regia al giro toglie l'indirizzo dalle righe di Invii
 non ancora inviate e porta tutto il resto ad Andrea nel punto del mattino.
@@ -31,6 +31,7 @@ RX_PRIVACY = re.compile("|".join(PAROLE_PRIVACY), re.I)
 # altre richieste sui dati (accesso, rettifica, domande privacy): NON si blocca l'indirizzo, va alla Regia subito
 RX_DATI = re.compile(r"\bgdpr\b|dati personali|\bprivacy\b|garante|accesso ai (miei|nostri) dati|rettific|art\.? ?1[5-9]|art\.? ?2[01]|"
                      r"personal data|données personnelles|datos personales|datenschutz", re.I)
+RX_PROPOSTA = re.compile(r"scriv\w* (per|x) (alloradillo|allora ?dillo|voi|noi)", re.I)
 RX_SOLO_NO = re.compile(r"^\W*(no|stop|basta|non)\W*$", re.I)
 RX_CITATO = re.compile(r"(\n-{2,}\s*original|\nil giorno .{0,120}ha scritto|\non .{0,160}wrote:|\nle .{0,120}a [ée]crit|\nel .{0,120}escribi[óo]|\nam .{0,120}schrieb|\nda: |\nfrom: |\nde : )", re.I)
 
@@ -90,6 +91,9 @@ def classifica(da, oggetto, nuovo):
     # avvisi automatici (Substack e simili): il loro «annulla iscrizione» non è una richiesta di una persona (28/12/2026)
     if re.match(r"(no-?reply|do-?not-?reply|notifications?)@", d):
         return "altro"
+    # articolo proposto (29/12/2026): parole come «cancellare» dentro un articolo non sono una richiesta privacy; in un messaggio corto sì
+    if RX_PROPOSTA.search(oggetto) and (len(nuovo) >= 400 or not (RX_PRIVACY.search(nuovo) or RX_SOLO_NO.match(nuovo[:40] or "x"))):
+        return "proposta"
     if RX_SOLO_NO.match(oggetto.strip() or "x") or RX_PRIVACY.search(oggetto) or RX_PRIVACY.search(nuovo[:1500]) or RX_SOLO_NO.match(nuovo[:40] or "x"):
         return "privacy"
     if RX_DATI.search(oggetto) or RX_DATI.search(nuovo[:1500]):
@@ -168,7 +172,7 @@ def main(cartella, secco):
     uids = [int(x) for x in (u[0] or b"").split() if int(x) > ultimo]
     print(f"casella: {totale} messaggi in arrivo; nuovi dopo il segnalibro: {len(uids)}" + (" (primo giro)" if primo_giro else ""))
     uids = uids[:MAX_PER_GIRO]
-    nuovi, conta = [], {"privacy": 0, "dati": 0, "rimbalzo": 0, "nostro": 0, "altro": 0}
+    nuovi, conta = [], {"privacy": 0, "dati": 0, "rimbalzo": 0, "nostro": 0, "altro": 0, "proposta": 0}
     for uid in uids:
         _, r = m.uid("fetch", str(uid), "(BODY.PEEK[])")
         grezzo = next((x[1] for x in r if isinstance(x, tuple)), None)
@@ -188,6 +192,9 @@ def main(cartella, secco):
         nuovi.append({"uid": uid, "data": quando, "da": da.lower(), "nome": nome, "rispondi_a": (rispondi or "").lower(),
                       "a": dec(msg.get("To"))[:200], "oggetto": oggetto[:300], "estratto": nuovo[:800], "tipo": t,
                       "azione": "", "gestito_regia": False})
+        if t == "proposta":
+            nuovi[-1].update({"testo": testo_di(msg).strip()[:40000], "message_id": dec(msg.get("Message-ID"))[:300],
+                              "allegati": [dec(x.get_filename())[:150] for x in msg.walk() if x.get_filename()]})
     altre = altre_cartelle(m, ora)
     m.logout()
     print("classificati: " + ", ".join(f"{k} {v}" for k, v in conta.items()))
