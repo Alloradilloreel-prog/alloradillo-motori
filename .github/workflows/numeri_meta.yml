@@ -4,6 +4,9 @@ name: Numeri Meta (settimanale)
 on:
   schedule:
     - cron: "23 3 * * 1"
+  push:
+    paths:
+      - sveglia/numeri_meta.txt
   workflow_dispatch: {}
 permissions:
   contents: read
