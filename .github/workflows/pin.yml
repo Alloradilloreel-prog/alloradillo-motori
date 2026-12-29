@@ -1,0 +1,28 @@
+name: Pin per Pinterest (schede delle parole, ogni giorno)
+# 29/12/2026: gratis, senza IA. Disegna le schede nuove e aggiorna social/pin/feed.json, che il sito passa a Pinterest.
+on:
+  schedule:
+    - cron: "27 4 * * *"
+  workflow_dispatch: {}
+permissions: { contents: write }
+concurrency: { group: pin, cancel-in-progress: false }
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            strumenti
+            social
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q playwright pillow && playwright install --with-deps chromium
+      - run: python3 strumenti/pin.py
+      - name: Salva
+        run: |
+          git config user.name "alloradillo-motori"; git config user.email "motori@users.noreply.github.com"
+          git add social/pin; git diff --cached --quiet && { echo "niente di nuovo"; exit 0; }
+          git commit -qm "[auto] Pin: schede aggiornate"
+          for n in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1

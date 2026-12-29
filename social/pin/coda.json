@@ -1,0 +1,253 @@
+{
+ "nota": "Schede scritte a mano per Pinterest. Le parole si aggiungono da sole (strumenti/pin.py). Fatti solo dagli articoli collegati. Mai testi di canzoni; poesie per intero solo se l'autore è morto da più di 70 anni.",
+ "pin": [
+  {
+   "id": "neruda",
+   "tipo": "frase",
+   "sezione": "poesie",
+   "dal": "2026-12-30",
+   "articolo": 7076,
+   "link": "https://www.alloradillo.com/se-saprai-starmi-vicino-pablo-neruda/",
+   "titolo": "«Se saprai starmi vicino»: non è di Neruda. Chi l'ha scritta",
+   "descrizione": "È una delle poesie d'amore più condivise in Italia, quasi sempre firmata Pablo Neruda. L'ha scritta invece un'autrice italiana, Rosita Vicari, in un libretto del 1991. La storia dell'errore, il testo e le vere poesie d'amore di Neruda.",
+   "sopra": "«Se saprai starmi vicino»",
+   "grande": "Non è di Neruda.",
+   "sotto": "L'ha scritta un'italiana, in un libretto del 1991. Lei se n'è accorta nel 2008, cercando il proprio nome in rete."
+  },
+  {
+   "id": "shakespeare",
+   "tipo": "frase",
+   "sezione": "poesie",
+   "dal": "2027-01-02",
+   "articolo": 5603,
+   "link": "https://www.alloradillo.com/ama-di-william-shakespeare/",
+   "titolo": "«Ama chi ti ama» non è di Shakespeare: testo, significato, frasi vere",
+   "descrizione": "«Ama chi ti ama, non amare chi ti sfugge» gira ovunque con la firma di William Shakespeare. In nessuna sua opera c'è, e le rime funzionano solo in italiano. Il testo, il significato e le vere frasi d'amore di Shakespeare.",
+   "sopra": "«Ama chi ti ama, non amare chi ti sfugge»",
+   "grande": "Non è di Shakespeare.",
+   "sotto": "Sfugge e strugge, dice e tace: le rime funzionano solo in italiano. In nessuna sua opera c'è."
+  },
+  {
+   "id": "petrarca",
+   "tipo": "poesia",
+   "sezione": "poesie",
+   "dal": "2027-01-04",
+   "articolo": 32195,
+   "link": "https://www.alloradillo.com/la-memoria-dell-amore-nella-lirica-di-francesco-petrarca/",
+   "titolo": "Poesia d'amore di Petrarca: Erano i capei d'oro a l'aura sparsi",
+   "descrizione": "Il sonetto di Francesco Petrarca per Laura, dal Canzoniere: i capelli al vento, gli occhi, una voce che non sembra umana. Una poesia d'amore italiana con il testo e la spiegazione.",
+   "versi": [
+    "Erano i capei d'oro a l'aura sparsi",
+    "che 'n mille dolci nodi gli avolgea,",
+    "e 'l vago lume oltra misura ardea",
+    "di quei begli occhi, ch'or ne son sì scarsi;",
+    "",
+    "e 'l viso di pietosi color' farsi,",
+    "non so se vero o falso, mi parea:",
+    "i' che l'esca amorosa al petto avea,",
+    "qual meraviglia se di sùbito arsi?",
+    "",
+    "Non era l'andar suo cosa mortale,",
+    "ma d'angelica forma; e le parole",
+    "sonavan altro che, pur voce umana;",
+    "",
+    "uno spirto celeste, un vivo sole",
+    "fu quel ch'i' vidi: e se non fosse or tale,",
+    "piagha per allentar d'arco non sana."
+   ],
+   "autore": "Francesco Petrarca",
+   "opera": "dal Canzoniere"
+  },
+  {
+   "id": "stampa",
+   "tipo": "poesia",
+   "sezione": "poesie",
+   "dal": "2027-01-07",
+   "articolo": 32095,
+   "link": "https://www.alloradillo.com/gaspara-stampa-rime-poesia-cinquecento/",
+   "titolo": "Poesia d'amore di Gaspara Stampa, dalle Rime",
+   "descrizione": "Venezia, Cinquecento: Gaspara Stampa trasforma un amore non ricambiato in 311 poesie. Due sonetti dalle Rime, con il testo intero e la storia del conte che li ispirò.",
+   "versi": [
+    "Voi, ch'ascoltate in queste meste rime,",
+    "in questi mesti, in questi oscuri accenti",
+    "il suon degli amorosi miei lamenti",
+    "e de le pene mie tra l'altre prime,",
+    "",
+    "ove fia chi valor apprezzi e stime,",
+    "gloria, non che perdon, de' miei lamenti",
+    "spero trovar fra le ben nate genti,",
+    "poi che la lor cagione è sí sublime.",
+    "",
+    "E spero ancor che debba dir qualcuna:",
+    "— Felicissima lei, da che sostenne",
+    "per sí chiara cagion danno sí chiaro!",
+    "",
+    "Deh, perché tant'amor, tanta fortuna",
+    "per sí nobil signor a me non venne,",
+    "ch'anch'io n'andrei con tanta donna a paro?"
+   ],
+   "autore": "Gaspara Stampa",
+   "opera": "dalle Rime, 1554"
+  },
+  {
+   "id": "audiolibri",
+   "tipo": "lista",
+   "sezione": "libri",
+   "dal": "2026-12-31",
+   "articolo": 33148,
+   "link": "https://www.alloradillo.com/audiolibri-sette-grandi-libri-in-italiano/",
+   "titolo": "7 audiolibri in italiano da ascoltare, dal più breve al più lungo",
+   "descrizione": "Sette grandi libri letti da attori e scrittori: Neruda in cinquanta minuti, Dostoevskij in due ore, Elsa Morante in sedici. Audiolibri in italiano da scegliere in base al tempo che avete.",
+   "grande": "7 audiolibri, dal più breve al più lungo",
+   "righe": [
+    [
+     "50 min",
+     "Neruda, Poesie d'amore"
+    ],
+    [
+     "2 h 16",
+     "Dostoevskij, Notti bianche"
+    ],
+    [
+     "3 h 24",
+     "Candiani, Il silenzio è cosa viva"
+    ],
+    [
+     "7 h 09",
+     "Deledda, Canne al vento"
+    ],
+    [
+     "9 h",
+     "Pasolini, Ragazzi di vita"
+    ],
+    [
+     "11 h 10",
+     "Saramago, Cecità"
+    ],
+    [
+     "15 h 54",
+     "Morante, L'isola di Arturo"
+    ]
+   ]
+  },
+  {
+   "id": "francese",
+   "tipo": "lista",
+   "sezione": "canzoni",
+   "dal": "2027-01-03",
+   "articolo": 32378,
+   "link": "https://www.alloradillo.com/imparare-il-francese-con-le-canzoni/",
+   "titolo": "Imparare il francese con le canzoni: 7 brani, 7 regole di grammatica",
+   "descrizione": "Sette canzoni francesi per imparare sette regole: chiedere, dire di no, l'imperfetto, il futuro, le vocali nasali, il voi, il plus. Con la spiegazione in italiano e una prova da fare a voce alta.",
+   "grande": "Impara il francese con 7 canzoni",
+   "righe": [
+    [
+     "1",
+     "Au clair de la lune: chiedere"
+    ],
+    [
+     "2",
+     "Ne me quitte pas: dire di no"
+    ],
+    [
+     "3",
+     "La bohème: raccontare com'era"
+    ],
+    [
+     "4",
+     "Le temps des cerises: il futuro"
+    ],
+    [
+     "5",
+     "Chanson d'automne: le vocali nel naso"
+    ],
+    [
+     "6",
+     "Le déserteur: dare del voi"
+    ],
+    [
+     "7",
+     "Plus rien ne m'étonne: il plus"
+    ]
+   ]
+  },
+  {
+   "id": "parigi",
+   "tipo": "lista",
+   "sezione": "itinerari",
+   "dal": "2027-01-05",
+   "articolo": 33104,
+   "link": "https://www.alloradillo.com/parigi-a-piedi-baudelaire-verlaine-rimbaud/",
+   "titolo": "Parigi a piedi: itinerario letterario in 6 indirizzi",
+   "descrizione": "Cinque chilometri a piedi per Parigi, dall'isola Saint-Louis a rue Hautefeuille, nelle case di Baudelaire, Verlaine e Rimbaud. Itinerario letterario con gli indirizzi in ordine.",
+   "grande": "Parigi a piedi con i poeti maledetti",
+   "righe": [
+    [
+     "1",
+     "22, quai de Béthune"
+    ],
+    [
+     "2",
+     "17, quai d'Anjou"
+    ],
+    [
+     "3",
+     "39, rue Descartes"
+    ],
+    [
+     "4",
+     "Giardino del Lussemburgo"
+    ],
+    [
+     "5",
+     "Rue Férou, il muro di Rimbaud"
+    ],
+    [
+     "6",
+     "Rue Hautefeuille"
+    ]
+   ]
+  },
+  {
+   "id": "quadro",
+   "tipo": "lista",
+   "sezione": "arte",
+   "dal": "2027-01-06",
+   "articolo": 32678,
+   "link": "https://www.alloradillo.com/comprare-il-primo-quadro-cosa-controllare/",
+   "titolo": "Comprare un quadro: 7 cose da controllare prima di pagare",
+   "descrizione": "Documenti, autentica, passaggi di mano, firma e retro, restauri, prezzi, costo finito: la lista dei controlli da fare prima di comprare un quadro, in asta, in galleria o da un privato.",
+   "grande": "Compri un quadro? Controlla queste 7 cose",
+   "righe": [
+    [
+     "1",
+     "I documenti"
+    ],
+    [
+     "2",
+     "Chi ha firmato l'autentica"
+    ],
+    [
+     "3",
+     "I passaggi di mano"
+    ],
+    [
+     "4",
+     "La firma, poi il retro"
+    ],
+    [
+     "5",
+     "Lo stato di conservazione"
+    ],
+    [
+     "6",
+     "Quanto costano opere simili"
+    ],
+    [
+     "7",
+     "Il costo finito"
+    ]
+   ]
+  }
+ ]
+}
