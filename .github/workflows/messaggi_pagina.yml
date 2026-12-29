@@ -1,0 +1,36 @@
+name: Messaggi della Pagina (risposta pronta nella posta di Andrea)
+# 29/12/2026: legge i messaggi privati alla Pagina e manda ad Andrea la risposta già scritta. Niente Claude, Mac o Chrome.
+# Codice e stato nel repo privato (reel-alloradillo/diffusione). Qui si stampano solo numeri.
+# Finché al codice di accesso manca il permesso pages_messaging esce senza fare niente e parte da solo appena c'è.
+on:
+  schedule:
+    - cron: "11,41 5-21 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: messaggi_pagina, cancel-in-progress: false }
+jobs:
+  leggi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/reel-alloradillo, token: "${{ secrets.REEL_TOKEN }}", path: reel, sparse-checkout: diffusione }
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: rubriche/agente_usati }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Messaggi, email, stato
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
+          INVENTARIO: ${{ github.workspace }}/ag/rubriche/agente_usati/inventario.json
+        run: |
+          cd reel
+          esito=0; python3 -u diffusione/messaggi_pagina.py || esito=$?
+          git config user.name "messaggi"; git config user.email "postino@users.noreply.github.com"
+          git add diffusione/messaggi_pagina.json
+          if git diff --cached --quiet; then exit $esito; fi
+          git commit -q -m "[auto] messaggi Pagina: stato"
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && exit $esito; sleep 8; done
+          exit 1
