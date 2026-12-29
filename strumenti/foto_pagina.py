@@ -46,6 +46,11 @@ with sync_playwright() as pw:
         for n, y in enumerate(range(0, min(alt, 24000), 2400)):
             g.set_viewport_size({"width": w, "height": 2400}); g.evaluate(f"window.scrollTo(0,{y})"); g.wait_for_timeout(500)
             g.screenshot(path=f"foto/{nome}_{n:02d}.jpg", type="jpeg", quality=70)
+        q = g.query_selector(".aam-asc")  # riquadro «Da ascoltare»: foto da vicino con quello che ha intorno
+        if q:
+            g.set_viewport_size({"width": w, "height": h}); q.evaluate("e=>e.scrollIntoView({block:'center'})"); g.wait_for_timeout(1500)
+            g.screenshot(path=f"foto/{nome}_ascolto.png")
+            d["ascolto"] = q.evaluate("e=>({testo:e.innerText,copertina:(i=>i?i.naturalWidth+'x'+i.naturalHeight:'nessuna')(e.querySelector('img')),link:e.querySelector('a').href})")
         es[nome] = d; c.close()
     b.close()
 json.dump(es, open("foto/esito.json", "w"), ensure_ascii=False, indent=1); print(json.dumps(es, ensure_ascii=False, indent=1))
