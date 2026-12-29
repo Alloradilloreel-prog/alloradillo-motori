@@ -27,6 +27,7 @@ jobs:
         sparse-checkout: |
           yt_alloradillo.py
           controllo_audio.py
+          controllo_prima_immagine.py
           commenti.py
           yt_alloradillo
         sparse-checkout-cone-mode: false
