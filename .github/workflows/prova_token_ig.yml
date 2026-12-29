@@ -22,6 +22,13 @@ jobs:
         print("chi:", g("me", fields="id,name"))
         x = g("debug_token", input_token=T).get("data", {})
         print("valido:", x.get("is_valid"), "| scade:", d.datetime.utcfromtimestamp(x["expires_at"]).isoformat() if x.get("expires_at") else "mai")
+        print("permessi:", ", ".join(sorted(x.get("scopes", []))))
+        pg = g("me/accounts", fields="id,access_token,tasks", limit=100).get("data", [])
+        for p in pg:  # solo conteggi: il registro e' pubblico, mai nomi o testi dei messaggi
+            q = {"platform": "messenger", "fields": "id", "limit": 5, "access_token": p.get("access_token", "")}
+            try: r = json.load(urllib.request.urlopen(A + p["id"] + "/conversations?" + urllib.parse.urlencode(q)))
+            except urllib.error.HTTPError as e: r = json.load(e)
+            print("messaggi:", p["id"], "compiti", p.get("tasks"), "|", len(r["data"]) if "data" in r else (r.get("error", {}).get("code"), r.get("error", {}).get("message", "")[:160]))
         for p in g("me/accounts", fields="id,name,instagram_business_account{id,username},connected_instagram_account{id,username}", limit=100).get("data", []):
             print("pagina:", p.get("name"), "| IG business:", p.get("instagram_business_account"), "| IG collegato:", p.get("connected_instagram_account"))
         print("collezioneam diretto:", g("17841442946591182", fields="username,media_count"))
