@@ -1,0 +1,23 @@
+name: Immagini di pubblico dominio (solo a mano)
+on:
+  workflow_dispatch:
+    inputs:
+      cartella: { description: "cartella nel repo privato agenti-gemini", required: true }
+      ricerche: { description: "ricerche separate da |", required: true }
+      quante: { description: "per ricerca", required: false, default: "4" }
+permissions: {}
+jobs:
+  prendi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { C: "${{ inputs.cartella }}", R: "${{ inputs.ricerche }}", N: "${{ inputs.quante }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: podcast }
+      - working-directory: ag
+        run: |
+          python ../motori/strumenti/immagini_commons.py "$C" "$R" "$N"
+          git config user.name "alloradillo-bot"; git config user.email "bot@users.noreply.github.com"; git add -A --sparse "$C"
+          git commit -qm "[auto] immagini di pubblico dominio"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
