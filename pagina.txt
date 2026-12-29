@@ -1,0 +1,116 @@
+<!-- wp:paragraph -->
+<p><em>Fuori museo racconta opere che nei musei non si vedono, perché stanno in collezioni private. Una alla volta.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<style>.entry-content .aam-opera figcaption a{color:#24392c !important;text-decoration:none !important;border-bottom:1px solid #9aa79e}</style>
+<figure class="aam-opera google-auto-ads-ignore" style="margin:34px 0 44px"><a href="https://www.instagram.com/reel/DgfPHVVuHxO/" target="_blank" rel="noopener" style="display:block;text-decoration:none !important;border:0 !important"><img src="@@OPERA@@" alt="Vladimir Veličković, Expérience Rat, 1978" width="1600" height="1280" style="display:block;width:100%;height:auto;margin:0" /></a><figcaption style="display:block;font:400 15px/1.5 Krub,Arial,sans-serif;color:#4a4f4b;text-align:left;hyphens:none;margin:11px 0 0"><a href="https://www.instagram.com/reel/DgfPHVVuHxO/" target="_blank" rel="noopener">Vladimir Veličković, <em>Expérience Rat</em>, 1978</a> · Collezione AM</figcaption></figure>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Guardate prima l’occhio. È nero, aperto, con un punto di luce dentro; nella bocca socchiusa si vedono i denti. Il corpo occupa quasi tutta la tela, ma le zampe pendono e non poggiano su niente. L’orecchio sembra quello di una lepre. Il titolo dice ratto.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large"} -->
+<figure class="wp-block-image size-large"><img src="@@OCCHIO@@" alt="Vladimir Veličković, Expérience Rat, dettaglio dell’occhio e dell’orecchio" /></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Qualcuno lo sta misurando. Una linea chiara va da una X all’altra, una seconda scende da Y a Y, e accanto al punto in cui si incrociano, sotto la pancia, c’è uno zero: sono gli assi cartesiani dei quaderni di scuola. Intorno ci sono numeri fatti con la mascherina, come quelli delle casse da spedizione.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Provate a contarli. In alto si legge 1, 2, 3; in basso 11, 12 e un 13 tagliato dal bordo. A destra, tra il 3 e il 13, spunta un 8 mezzo coperto dalla coda. Si va quindi di cinque in cinque, e il 6 e il 7 dovrebbero cadere proprio dove sta l’animale. Il 5 invece è fuori posto: sta sopra la coda, vicino alla corda che la stringe.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Più in basso c’è un altro animale, molto più piccolo, legato, con qualcosa di chiaro che gli esce dal ventre. Accanto è posata una pinza da chirurgo. L’animale potrebbe essere una seconda cavia, o un piccolo appena nato.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large"} -->
+<figure class="wp-block-image size-large"><img src="@@PINZA@@" alt="Vladimir Veličković, Expérience Rat, dettaglio del piccolo animale e della pinza" /></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Una cavalla, un cane, un uomo, un ratto</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Quei numeri hanno una storia. Nel 1878, in California, il fotografo Eadweard Muybridge fa correre una cavalla davanti a uno sfondo bianco diviso in strisce numerate, così in ogni immagine si legge dov’è arrivata. Qualche anno dopo, a Filadelfia, davanti a uno sfondo quadrettato fotografa anche persone nude: una donna si volta, sorpresa, e corre via. Con la griglia si può calcolare di quanto si è spostata.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Il pittore <a href="https://www.alloradillo.com/vladimir-velickovic-luomo-cavia-nella-pittura-del-tragico/">Vladimir Veličković</a> (Belgrado, 1935 – Spalato, 2019), architetto di formazione, scopre quelle fotografie nel 1971. L’anno dopo dipinge un cane come su una pellicola sviluppata, con una fila di 0 e di 1. Nel 1974 le cifre, da 1 a 9, accompagnano una donna che partorisce e un uomo nudo che corre. Nel 1978 tocca a questo ratto. La bestia e l’uomo vengono misurati allo stesso modo.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<figure class="aam-video-opera google-auto-ads-ignore" style="margin:40px auto;max-width:400px"><video controls playsinline preload="metadata" poster="@@POSTER@@" width="810" height="1440" style="display:block;width:100%;height:auto;aspect-ratio:9/16;background:#0a0a0a"><source src="@@VIDEO@@" type="video/mp4" /></video></figure>
+<!-- /wp:html -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Bacon davanti ai ratti</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Il 21 settembre 1975 Francis Bacon ha visitato lo studio parigino di Veličković. C’era anche la moglie del pittore, che nel 2019 ha raccontato quella giornata alla rivista «L’Œil»: l’ospite ha guardato con attenzione un trittico con un uomo che cammina, poi i ratti e i disegni. E ha confessato di non saper disegnare, «come un bambino».</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Questo quadro è di tre anni dopo. Alcuni critici facevano discendere Veličković da Bacon, ma nel 1992 Bacon stesso li ha smentiti, parlando con Michel Archimbaud: non credeva di averlo influenzato, e quel lavoro gli sembrava nato piuttosto dalle fotografie di Muybridge.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Un giorno da ratto</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In laboratorio anche il tempo ha un’altra misura. Secondo una rassegna di studi uscita nel 2013, un giorno di vita di un ratto corrisponde a quasi un mese della nostra. In tre anni l’animale attraversa un’esistenza intera, dalla nascita alla vecchiaia, davanti a qualcuno che prende appunti.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Il cane, per Veličković, era una variazione sul tema dell’autoritratto: correre, ha scritto, è lanciarsi nel «tempo che ci divora». Il ratto ha la coda legata e non può farlo. Il suo tempo lo misura qualcun altro.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">La cavia siamo noi</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><em>Expérience</em>, esperimento, è il titolo di vari disegni e dipinti di Veličković. Il ratto, ha spiegato, sta in mezzo agli strumenti e fa da cavia alla ricerca scientifica. È anche «l’ultimo dei sopravvissuti di un mondo alla fine». Nel 2012, al quotidiano serbo «Danas», ha messo insieme le due cose: il ratto serve agli esperimenti perché noi possiamo sopravvivere, e poi sopravviverà a noi.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>È un animale che ci accompagna dalla nascita alla morte, ha detto nel 2015 alla rivista canadese «Vie des arts». Nei suoi quadri di nascite, cominciati nel 1968, l’idea è presa alla lettera: il ratto prende spesso il posto dell’embrione ed esce dal ventre della donna.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Appena nati ci pesano, ci misurano, ci segnano su un registro con un’ora e un numero. Poi arrivano i voti, gli anni, le analisi con i valori nella norma. Davanti al quadro ci si mette d’istinto dalla parte di chi tiene la pinza, e intanto si è già dentro la griglia. Sempre a «Vie des arts» Veličković ha detto che l’uomo è «la vittima e il carnefice».</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Belgrado, gli anni della guerra</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Veličković nasce nel 1935, figlio di un ingegnere e di una bibliotecaria. Ha cinque anni quando Belgrado viene bombardata e comincia l’occupazione tedesca. Un giorno, durante la fuga con un carretto, attraversa la città e vede delle persone impiccate ai lampioni.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Da adulto ha riassunto così il suo lavoro: «Ho sempre dipinto quello che l’uomo è capace di fare all’uomo».</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Quel giorno, nel centro di Belgrado, sua madre gli diceva di non guardare.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<div class="aam-box ad-centro aam-negozi" style="text-align:center;margin:2em auto;max-width:660px;"><div style="display:flex;gap:14px;justify-content:center;align-items:flex-start;"><div style="flex:1 1 0;min-width:0;max-width:180px;"><a href="https://tc.tradetracker.net/?c=18031&amp;m=12&amp;a=526702&amp;r=libri-9791254721285&amp;u=%2Fproducts%2F9791254721285.html" target="_blank" rel="sponsored nofollow noopener"><img src="https://www.lafeltrinelli.it/images/9791254721285_0_0_536_0_75.jpg" alt="Copertina di Conversazioni con Michel Archimbaud" style="width:100%;max-width:140px;aspect-ratio:2/3;height:auto;object-fit:contain;" /></a><p style="margin:.5em 0 0 !important;font-size:15px !important;line-height:1.35 !important;text-align:center !important;hyphens:none;overflow-wrap:break-word;"><a href="https://tc.tradetracker.net/?c=18031&amp;m=12&amp;a=526702&amp;r=libri-9791254721285&amp;u=%2Fproducts%2F9791254721285.html" target="_blank" rel="sponsored nofollow noopener"><em>Conversazioni con Michel Archimbaud</em></a><br />Francis Bacon<br /><small>Abscondita, 2023, traduzione di Clarissa Martini</small></p></div></div></div>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<p class="aam-grazie" style="border-top:1px solid #24392c;border-bottom:1px solid #24392c;padding:22px 0 !important;margin:44px 0 !important;text-align:center !important;font-size:19px !important;line-height:1.55 !important">Si ringrazia la Collezione AM per l’immagine dell’opera di Vladimir Veličković.<br /><a href="https://collezioneam.art/" target="_blank" rel="noopener"><strong>collezioneam.art</strong></a></p>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<p class="ep-fonti" style="font-size:.85em;color:#777;font-style:italic">* Fonti: <a href="https://www.academiedesbeauxarts.fr/mes-betes-moi" rel="noopener" target="_blank">Vladimir Veličković, «Mes bêtes à moi!», Académie des beaux-arts</a> · <a href="https://www.academiedesbeauxarts.fr/sites/default/files/inline-files/a01dd7f7a52daebeda975ba1e9fbc9b4.pdf" rel="noopener" target="_blank">Jacques Taddei, discorso per Veličković, Académie des beaux-arts, 2007</a> · <a href="https://www.danas.rs/kultura/nalicje-tisine-je-krik/" rel="noopener" target="_blank">Danas, 4 gennaio 2012</a> · <a href="https://viedesarts.com/articles/vladimir-velickovic-les-mises-en-scene-de-la-cruaute" rel="noopener" target="_blank">Vie des arts, n. 238, 2015</a> · <a href="https://www.lejournaldesarts.fr/expositions/velickovic-et-bacon-dialogue-dartistes-146998" rel="noopener" target="_blank">Le Journal des Arts, 17 dicembre 2019</a> · <a href="https://www.lecurieuxdesarts.fr/2020/01/l-indicible-horreur-de-vladimir-veli-kovi.html" rel="noopener" target="_blank">Le Curieux des arts, 30 gennaio 2020</a> · <a href="https://www.thierry-delcourt.fr/page-4018206.html" rel="noopener" target="_blank">Thierry Delcourt, L’arsenal de Vladimir Velickovic</a> · <a href="https://www.enciklopedija.hr/natuknica.aspx?id=64133" rel="noopener" target="_blank">Enciclopedia croata, voce Veličković</a> · <a href="https://smarthistory.org/?p=58645" rel="noopener" target="_blank">Smarthistory, Muybridge</a> · <a href="https://scalar.usc.edu/works/history_of_photography_in_usc_libraries_collections/nude-woman-turning-around-in-surprise-and-running-away" rel="noopener" target="_blank">University of Southern California, Muybridge a Filadelfia</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3733029/" rel="noopener" target="_blank">Pallav Sengupta, «The Laboratory Rat», 2013</a></p>
+<!-- /wp:html -->
