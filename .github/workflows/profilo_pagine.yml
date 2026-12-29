@@ -1,0 +1,16 @@
+name: Presentazione delle Pagine Facebook (a mano)
+on: { workflow_dispatch: { inputs: { cosa: { type: choice, options: [leggi, scrivi], default: leggi } } } }
+permissions: {}
+jobs:
+  fai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env: { COSA: "${{ inputs.cosa }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/reel-alloradillo, token: "${{ secrets.REEL_TOKEN }}", sparse-checkout: strumenti }
+      - env: { FB_TOKEN: "${{ secrets.FB_TOKEN }}" }
+        run: |
+          python3 strumenti/profilo_pagine.py "$COSA" > /dev/null 2>&1; e=$?
+          git config user.name "reel-bot"; git config user.email "reel-bot@users.noreply.github.com"; git add strumenti/profilo_pagine.json
+          git commit -qm "Presentazioni Pagine: $COSA"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done; exit $e
