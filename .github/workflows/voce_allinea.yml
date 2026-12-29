@@ -1,0 +1,21 @@
+name: Voce del podcast – parole e tempi
+on:
+  workflow_dispatch:
+    inputs: { file: { description: "copione, es. fuori_museo/01_velickovic.json", required: true } }
+permissions: {}
+jobs:
+  allinea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { FILE: "${{ inputs.file }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: "podcast\nregole_comuni" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q faster-whisper num2words numpy
+      - working-directory: ag
+        run: |
+          set +e; n=$(basename "$FILE" .json); python -u podcast/voce_puntata.py allinea "podcast/$FILE" > "podcast/voce/puntate/$n/registro_parole.txt" 2>&1; e=$?
+          git config user.name "alloradillo-bot"; git config user.email "bot@users.noreply.github.com"; git add -A --sparse podcast/voce/puntate
+          git commit -qm "[auto] voce: tempi delle parole"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done; exit $e
