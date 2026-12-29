@@ -21,7 +21,7 @@ jobs:
   prova:
     needs: campione
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 130
     strategy: { fail-fast: false, matrix: { motore: [chatterbox, qwen] } }
     steps:
       - uses: actions/checkout@v4
@@ -33,9 +33,9 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox >/dev/null
           pip install -q "setuptools<81"
           if [ "${{ matrix.motore }}" = chatterbox ]; then pip install -q chatterbox-tts --extra-index-url https://download.pytorch.org/whl/cpu; else pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q qwen-tts; fi
-          pip install -q faster-whisper soundfile
+          pip install -q faster-whisper soundfile librosa
       - working-directory: ag
         run: |
-          python -u podcast/voce_andrea.py prova ${{ matrix.motore }} > podcast/voce/andrea/registro_${{ matrix.motore }}.txt 2>&1; e=$?
+          python -u podcast/voce_andrea.py prova_fm ${{ matrix.motore }} > podcast/voce/andrea/registro_${{ matrix.motore }}.txt 2>&1; e=$?
           git config user.name "alloradillo-bot"; git config user.email "bot@users.noreply.github.com"; git add -A --sparse podcast/voce/andrea
           git commit -qm "[auto] voce: prova ${{ matrix.motore }}"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done; exit $e
