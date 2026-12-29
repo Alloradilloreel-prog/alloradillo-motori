@@ -9,14 +9,16 @@ fuori, ricerche, n = sys.argv[1], [q.strip() for q in sys.argv[2].split("|") if 
 os.makedirs(fuori, exist_ok=True); elenco = []
 for k, q in enumerate(ricerche):
     r = api(generator="search", gsrsearch=q + " filetype:bitmap", gsrnamespace=6, gsrlimit=30, prop="imageinfo", iiprop="url|size|extmetadata", iiurlwidth=2400)
-    presi = 0
+    presi = 0; print(q, len(r.get("query", {}).get("pages", {})), "trovate")
     for p in sorted(r.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 99)):
         i = p["imageinfo"][0]; m = i.get("extmetadata", {}); lic = m.get("LicenseShortName", {}).get("value", "")
         if not re.search(r"public domain|cc0|no restrictions", lic, re.I) or i["width"] < 900: continue
         f = f"{k + 1}_{presi + 1}.jpg"
-        try: open(os.path.join(fuori, f), "wb").write(urllib.request.urlopen(urllib.request.Request(i.get("thumburl") or i["url"], headers=UA), timeout=120).read())
-        except Exception as e: print("no", p["title"], str(e)[:80]); time.sleep(3); continue
+        for u in (i.get("thumburl"), i["url"], i.get("thumburl")):  # Commons a volte risponde 429: si aspetta e si riprova
+            try: open(os.path.join(fuori, f), "wb").write(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120).read()); break
+            except Exception as e: print("no", p["title"], str(e)[:80]); time.sleep(12)
+        else: continue
         elenco.append({"file": f, "ricerca": q, "titolo": p["title"], "licenza": lic, "autore": re.sub(r"<[^>]+>", "", m.get("Artist", {}).get("value", ""))[:120], "data": re.sub(r"<[^>]+>", "", m.get("DateTimeOriginal", {}).get("value", ""))[:60], "pagina": i["descriptionurl"], "misure": [i["width"], i["height"]]})
         presi += 1; time.sleep(1.5)
         if presi >= n: break
-json.dump(elenco, open(os.path.join(fuori, "elenco.json"), "w"), ensure_ascii=False, indent=1); print(len(elenco), "immagini")
+json.dump(elenco, open(os.path.join(fuori, "elenco.json"), "w"), ensure_ascii=False, indent=1); print("ricerche:", ricerche); print(len(elenco), "immagini")
