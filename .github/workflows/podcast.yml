@@ -1,0 +1,53 @@
+name: Podcast (solo IA gratuite)
+# 29/12/2026, Andrea 02:12: puntate dal materiale che c'è già. Codice, copioni e audio nel repo privato (podcast/); qui solo l'esito.
+# Un passo per giro; con 4 puntate pronte non fa più niente. Dopo gli altri giri del mattino, per usare solo le quote che restano.
+on:
+  schedule:
+    - cron: "15 11 * * *"
+    - cron: "45 17 * * *"
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: "1 = collaudo senza consumi"
+        required: false
+        default: "0"
+permissions: {}
+concurrency: { group: podcast, cancel-in-progress: false }
+jobs:
+  lavoro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow==11.0.0 && sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg flac fonts-dejavu-core >/dev/null
+      - name: Un passo
+        working-directory: ag
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          PROVA: ${{ inputs.prova }}
+        run: |
+          set +e
+          timeout 50m python -u podcast/podcast.py > /tmp/registro.txt 2>&1
+          e=$?; echo "esito: $e"; exit $e
+      - name: Salva nel repo privato
+        if: always()
+        working-directory: ag
+        run: |
+          git config user.name "alloradillo-bot"; git config user.email "bot@users.noreply.github.com"
+          rm -rf podcast/__pycache__; git add -A podcast
+          git diff --cached --quiet || { git commit -qm "[auto] podcast: un passo"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 6; done; }
+      - name: Registro
+        if: always()
+        working-directory: ag
+        env:
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+        run: python ../motori/strumenti/salva_registro.py podcast /tmp/registro.txt || echo "registro non salvato"
