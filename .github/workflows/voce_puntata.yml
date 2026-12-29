@@ -37,7 +37,7 @@ jobs:
     env: { FILE: "${{ inputs.file }}", PARTE: "${{ matrix.parte }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: podcast, ref: main }
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: "podcast\nregole_comuni", ref: main }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: |
