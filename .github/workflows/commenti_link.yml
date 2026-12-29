@@ -1,0 +1,23 @@
+name: Commento con link sotto un reel
+# Andrea 29/12/2026 02:03. Parte SOLO a mano. Codice e coda nel repo privato reel-alloradillo/commenti_link/; qui solo l'esito.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency: { group: commenti-link, cancel-in-progress: false }
+jobs:
+  commento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/reel-alloradillo, token: "${{ secrets.REEL_TOKEN }}", sparse-checkout: "commenti_link\npubblica_fb.py", sparse-checkout-cone-mode: false }
+      - name: Pubblica (registro privato)
+        env: { FB_TOKEN: "${{ secrets.FB_TOKEN }}" }
+        run: |
+          set +e
+          python3 commenti_link/pubblica.py > /tmp/registro.txt 2>&1; esito=$?
+          git config user.name "reel-bot"; git config user.email "reel-bot@users.noreply.github.com"
+          tail -c 3000 /tmp/registro.txt > commenti_link/registro.txt; git add commenti_link/coda.json commenti_link/registro.txt
+          git diff --cached --quiet || { git commit -qm "[auto] commento con link"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done; }
+          echo "esito: $esito"; exit $esito
