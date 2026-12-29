@@ -1,0 +1,52 @@
+name: Voce del podcast – puntata (solo IA gratuite)
+# 29/12/2026. A mano. Campione, copione e risultati nel repo privato; qui solo l'esito.
+on:
+  workflow_dispatch:
+    inputs:
+      file: { description: "copione, es. fuori_museo/01_velickovic.json (vuoto = solo campione)", required: false, default: "" }
+      campione: { description: "1 = rifai il campione", required: false, default: "0" }
+permissions: {}
+concurrency: { group: voce_puntata, cancel-in-progress: false }
+jobs:
+  campione:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - if: inputs.campione == '1'
+        uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: podcast }
+      - if: inputs.campione == '1'
+        uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - if: inputs.campione == '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q "setuptools<81" && pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q librosa soundfile faster-whisper resemblyzer num2words
+      - if: inputs.campione == '1'
+        working-directory: ag
+        run: |
+          set +e; python -u podcast/voce_puntata.py campione > podcast/voce/andrea/registro_calmo.txt 2>&1; e=$?
+          git config user.name "alloradillo-bot"; git config user.email "bot@users.noreply.github.com"; git add -A --sparse podcast/voce/andrea
+          git commit -qm "[auto] voce: campione calmo"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done; exit $e
+  voce:
+    needs: campione
+    if: inputs.file != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy: { fail-fast: false, matrix: { parte: [0, 1, 2, 3, 4] } }
+    env: { FILE: "${{ inputs.file }}", PARTE: "${{ matrix.parte }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: podcast, ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox >/dev/null
+          pip install -q "setuptools<81" && pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q qwen-tts faster-whisper soundfile librosa resemblyzer num2words
+      - working-directory: ag
+        run: |
+          set +e; n=$(basename "$FILE" .json); mkdir -p "podcast/voce/puntate/$n"
+          python -u podcast/voce_puntata.py voce "podcast/$FILE" "$PARTE" 5 > "podcast/voce/puntate/$n/registro_$PARTE.txt" 2>&1; e=$?
+          git config user.name "alloradillo-bot"; git config user.email "bot@users.noreply.github.com"; git add -A --sparse podcast/voce/puntate
+          git commit -qm "[auto] voce: $n parte $PARTE"; for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && break; sleep $((RANDOM % 9 + 3)); done; exit $e
