@@ -1,0 +1,41 @@
+name: Voce del podcast – prova (solo IA gratuite)
+# 29/12/2026. A mano. Il campione e i risultati vanno nel repo privato; qui solo l'esito.
+on: { workflow_dispatch: {} }
+permissions: {}
+concurrency: { group: voce_prova, cancel-in-progress: false }
+jobs:
+  campione:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: podcast }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q librosa soundfile faster-whisper
+      - working-directory: ag
+        run: |
+          mkdir -p podcast/voce/andrea; python -u podcast/voce_andrea.py campione > podcast/voce/andrea/registro_campione.txt 2>&1; e=$?
+          git config user.name "alloradillo-bot"; git config user.email "bot@users.noreply.github.com"; git add -A --sparse podcast/voce/andrea
+          git commit -qm "[auto] voce: campione"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done; exit $e
+  prova:
+    needs: campione
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { motore: [chatterbox, qwen] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: podcast, ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox >/dev/null
+          pip install -q "setuptools<81"
+          if [ "${{ matrix.motore }}" = chatterbox ]; then pip install -q chatterbox-tts --extra-index-url https://download.pytorch.org/whl/cpu; else pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q qwen-tts; fi
+          pip install -q faster-whisper soundfile
+      - working-directory: ag
+        run: |
+          python -u podcast/voce_andrea.py prova ${{ matrix.motore }} > podcast/voce/andrea/registro_${{ matrix.motore }}.txt 2>&1; e=$?
+          git config user.name "alloradillo-bot"; git config user.email "bot@users.noreply.github.com"; git add -A --sparse podcast/voce/andrea
+          git commit -qm "[auto] voce: prova ${{ matrix.motore }}"; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done; exit $e
