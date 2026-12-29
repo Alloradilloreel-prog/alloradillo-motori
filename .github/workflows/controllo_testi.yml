@@ -20,7 +20,17 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: motori, sparse-checkout: strumenti }
       - uses: actions/checkout@v4
-        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: regole_comuni }
+        # 29/12/2026: servono anche i file del controllo banner e la coda del rinfresco: con la sola regole_comuni quei due controlli erano spenti in silenzio
+        with:
+          repository: Alloradilloreel-prog/agenti-gemini
+          token: "${{ secrets.AGENTI_TOKEN }}"
+          path: ag
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /regole_comuni/
+            /rubriche/fabbrica_contenuti/*.py
+            /rubriche/fabbrica_contenuti/*.json
+            /rubriche/rinfresco_coda/*.json
       - name: Controlla i testi estratti (registro nel repo privato)
         working-directory: ag
         env:
