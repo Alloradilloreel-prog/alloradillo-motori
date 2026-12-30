@@ -55,12 +55,13 @@ jobs:
       run: |
         git config user.name "reel-bot"
         git config user.email "reel-bot@users.noreply.github.com"
+        python -u tre_storie.py || true  # avviso se nei prossimi 3 giorni manca una delle tre storie
         python -u pubblica_diffusione.py puntuale
       shell: bash /tmp/esegui.sh {0}
     - name: Salva il registro
       if: always()
       run: |
-        git add diffusione/registro.txt
+        git add diffusione/registro.txt diffusione/TRE_STORIE.md
         git diff --cached --quiet && exit 0
         git commit -m "Uscite puntuali: $(date +%F_%H%M)"
         for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
