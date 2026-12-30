@@ -63,6 +63,6 @@ jobs:
           git add sentinella/guardia_foto rubriche/rinfresco_coda 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -q -m "[auto] [postino] guardiano delle foto"
-            for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && break; sleep 5; done
+            for i in 1 2 3; do git pull --rebase -X theirs --autostash -q && git push -q && break; sleep 5; done
           fi
           python ../motori/strumenti/salva_registro.py guardia_foto /tmp/registro.txt || echo "registro non salvato"
