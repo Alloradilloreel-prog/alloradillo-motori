@@ -21,6 +21,10 @@ name: Kit «Il viaggio delle parole» sulle Pagine
         description: Solo elenco, non pubblica
         type: boolean
         default: true
+      solo_regia:
+        description: Solo le uscite della regia già dovute (kit saltato)
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: write
@@ -75,6 +79,7 @@ jobs:
         FB_TOKEN: ${{ secrets.FB_TOKEN }}
         IG_TOKEN: ${{ secrets.IG_TOKEN }}
       run: |
+        [ "${{ inputs.solo_regia }}" = "true" ] && { echo "solo regia: kit saltato"; exit 0; }
         [ "${{ github.event.schedule }}" = "7 12,16,18 * * *" ] && { echo "giro 13:07/17:07: solo regia, kit saltato"; exit 0; }
         ARGS=""
         case "${{ github.event.schedule }}" in "37 8,9 * * *") ARGS="--ig" ;; esac
