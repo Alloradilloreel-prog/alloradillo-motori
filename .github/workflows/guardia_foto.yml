@@ -1,10 +1,7 @@
-name: Guardiano delle foto (articoli in uscita e appena usciti)
-# 30/12/2026, Andrea 20:49. Codice, dati e registro nel repo privato (regole_comuni/guardia_foto.py); qui solo numeri ed esito.
+name: Guardiano delle foto (solo su richiesta)
+# 30/12/2026, Andrea 20:49 e 22:27: NESSUN orario, le foto si guardano all'uscita di ogni articolo (agenti-gemini regole_comuni/all_uscita.py). Qui solo a mano.
+# Codice, dati e registro nel repo privato (regole_comuni/guardia_foto.py); qui solo numeri ed esito.
 on:
-  schedule:
-    - cron: "41 5-21/2 * * *"
-  push:
-    paths: ["sveglia/guardia_foto.txt"]
   workflow_dispatch:
     inputs:
       ids:
@@ -13,6 +10,10 @@ on:
         default: ""
       prova:
         description: "1 = guarda e scrive, non cambia niente"
+        required: false
+        default: "0"
+      futuri:
+        description: "1 = tutti gli articoli in programma"
         required: false
         default: "0"
       forza:
@@ -44,9 +45,10 @@ jobs:
           IDS: ${{ inputs.ids }}
           PROVA: ${{ inputs.prova }}
           FORZA: ${{ inputs.forza }}
+          FUTURI: ${{ inputs.futuri }}
         run: |
           set +e
-          arg=(--ids "${IDS//[^0-9,]/}"); [ "$PROVA" = "1" ] && arg+=(--prova); [ "$FORZA" = "1" ] && arg+=(--forza)
+          arg=(--ids "${IDS//[^0-9,]/}"); [ "$PROVA" = "1" ] && arg+=(--prova); [ "$FORZA" = "1" ] && arg+=(--forza); [ "$FUTURI" = "1" ] && arg+=(--futuri --max 200)
           timeout 50m python -u regole_comuni/guardia_foto.py "${arg[@]}" > /tmp/registro.txt 2>&1; esito=$?
           echo "esito: $esito"; exit $esito
       - name: Facebook rilegge i link cambiati

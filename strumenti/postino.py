@@ -201,6 +201,8 @@ def esegui(cartella):
             env["GITHUB_REPOSITORY"] = PRIV
             r = subprocess.run(arg, env=env)
             esito = r.returncode
+            if l["nome"] == "rinfresco" and os.environ.get("FB_TOKEN"):  # 30/12/2026: foto cambiata su un articolo già pubblico
+                subprocess.run(["python", "-u", "regole_comuni/guardia_foto.py", "--facebook"], env=env)
         except Exception as e:
             print("ERRORE prima dell'avvio:", e)
             esito, cartelle = 99, []
