@@ -169,7 +169,7 @@ def comando_per(l, dati):
         arg = ["python", "-u", "rubriche/rinfresco_coda.py"]
         if str(dati.get("secco", "")).lower() in ("1", "true", "si", "sì"):
             arg.append("--secco")
-        return arg, {}, ["rubriche/rinfresco_coda"]
+        return arg, {}, ["rubriche/rinfresco_coda", "sentinella/guardia_foto"]
     raise ValueError("lavoro sconosciuto")
 
 

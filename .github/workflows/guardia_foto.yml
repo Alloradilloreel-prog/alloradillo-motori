@@ -1,0 +1,63 @@
+name: Guardiano delle foto (articoli in uscita e appena usciti)
+# 30/12/2026, Andrea 20:49. Codice, dati e registro nel repo privato (regole_comuni/guardia_foto.py); qui solo numeri ed esito.
+on:
+  schedule:
+    - cron: "41 5-21/2 * * *"
+  push:
+    paths: ["sveglia/guardia_foto.txt"]
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "solo questi articoli (id separati da virgola)"
+        required: false
+        default: ""
+      prova:
+        description: "1 = guarda e scrive, non cambia niente"
+        required: false
+        default: "0"
+permissions: {}
+concurrency: { group: guardia-foto, cancel-in-progress: false }
+jobs:
+  guarda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: motori, sparse-checkout: strumenti }
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow==11.0.0 "opencv-python-headless==4.10.0.84" && (fc-list | grep -q DejaVuSerif-Bold || sudo apt-get install -y -qq fonts-dejavu-core fonts-dejavu-extra >/dev/null)
+      - name: Guarda e ripara (registro nel repo privato)
+        working-directory: ag
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
+          IDS: ${{ inputs.ids }}
+          PROVA: ${{ inputs.prova }}
+        run: |
+          set +e
+          arg=(--ids "${IDS//[^0-9,]/}"); [ "$PROVA" = "1" ] && arg+=(--prova)
+          timeout 50m python -u regole_comuni/guardia_foto.py "${arg[@]}" > /tmp/registro.txt 2>&1; esito=$?
+          echo "esito: $esito"; exit $esito
+      - name: Facebook rilegge i link cambiati
+        if: always()
+        working-directory: ag
+        env: { FB_TOKEN: "${{ secrets.FB_TOKEN }}" }
+        run: python -u regole_comuni/guardia_foto.py --facebook >> /tmp/registro.txt 2>&1 || true
+      - name: Salva
+        if: always()
+        working-directory: ag
+        env: { AGENTI_TOKEN: "${{ secrets.AGENTI_TOKEN }}" }
+        run: |
+          git config user.name "postino-motori"; git config user.email "postino@users.noreply.github.com"
+          git add sentinella/guardia_foto rubriche/rinfresco_coda 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -q -m "[auto] [postino] guardiano delle foto"
+            for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && break; sleep 5; done
+          fi
+          python ../motori/strumenti/salva_registro.py guardia_foto /tmp/registro.txt || echo "registro non salvato"
