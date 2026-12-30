@@ -3,7 +3,7 @@ name: Uscite puntuali (reel e prodotti del calendario, al minuto)
 # Codice e dati nel repo privato reel-alloradillo (pubblica_diffusione.py puntuale); qui solo l'esito.
 'on':
   schedule:
-  - cron: "4,34 7-20 * * *"
+  - cron: "4,34 4-20 * * *"
   workflow_dispatch: {}
 permissions:
   contents: read

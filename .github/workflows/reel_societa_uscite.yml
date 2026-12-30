@@ -4,6 +4,8 @@
 name: Reel società – uscite approvate
 'on':
   schedule:
+  - cron: "23 4 * * *"
+  - cron: "23 6 * * *"   # 31/12/2026: storie alle 8, 12 e 18, si programma presto
   - cron: "23 8 * * *"
   workflow_dispatch: null
 permissions:
