@@ -72,11 +72,21 @@ jobs:
           python pagine_tema/smista.py
         fi
       shell: bash /tmp/esegui.sh {0}
+    - name: Condivisione dei reel della Pagina Alloradillo (bacheca e storie)
+      if: always()
+      continue-on-error: true
+      env:
+        FB_TOKEN: ${{ secrets.FB_TOKEN }}
+      run: |
+        if [ "${{ github.event_name }}" = "push" ]; then python condividi_reel.py --prova; else python condividi_reel.py; fi
+      shell: bash /tmp/esegui.sh {0}
     - name: Salva
+      if: always()
       run: |
         git config user.name "reel-bot"
         git config user.email "reel-bot@users.noreply.github.com"
         git add pagine_tema/registro.json pagine_tema/ultima_prova.txt 2>/dev/null || true
+        [ -f pagine_tema/condivisioni.json ] && git add pagine_tema/condivisioni.json
         git diff --cached --quiet && exit 0
         git commit -m "Pagine di tema: $(date +%F_%H%M)"
         for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

@@ -107,7 +107,7 @@ jobs:
       run: |
         git config user.name "reel-bot"
         git config user.email "reel-bot@users.noreply.github.com"
-        for f in registro_kit.txt registro_kit_ig.txt diffusione/registro.txt diffusione/misure.json; do [ -f $f ] && git add $f; done
+        for f in registro_kit.txt registro_kit_ig.txt diffusione/registro.txt diffusione/misure.json pagine_tema/condivisioni.json; do [ -f $f ] && git add $f; done
         git diff --cached --quiet && exit 0
         git commit -m "Kit viaggio: registro $(date +%F)"
         for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
