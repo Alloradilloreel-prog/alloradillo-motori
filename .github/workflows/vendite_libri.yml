@@ -1,0 +1,30 @@
+name: Vendite dei libri (avviso subito e annunci da togliere)
+# 30/12/2026: legge gli avvisi di vendita arrivati in redazione@, segna la copia venduta nell'inventario privato e
+# manda ad Andrea i link degli annunci da togliere. Niente Claude, Mac o Chrome. Codice e stato nel repo privato. Qui solo numeri.
+# Se l'email ad Andrea non parte, non si salva niente e si riprova al giro dopo.
+on:
+  schedule:
+    - cron: "2-59/5 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: vendite_libri, cancel-in-progress: false }
+jobs:
+  guarda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: Alloradilloreel-prog/agenti-gemini, token: "${{ secrets.AGENTI_TOKEN }}", path: ag, sparse-checkout: rubriche/agente_usati }
+      - name: Avvisi di vendita
+        env:
+          REDAZIONE_SMTP_PASSWORD: ${{ secrets.REDAZIONE_SMTP_PASSWORD }}
+        run: |
+          cd ag
+          python3 -u rubriche/agente_usati/vendite_mail.py | grep -E "^(avvisi di vendita|ERRORE)" ; esito=${PIPESTATUS[0]}
+          [ "$esito" = "0" ] || exit $esito
+          git config user.name "vendite-libri"; git config user.email "postino@users.noreply.github.com"
+          git add rubriche/agente_usati/inventario.json rubriche/agente_usati/vendite_mail.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "[auto] vendite libri: stato"
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 6; done
+          exit 1

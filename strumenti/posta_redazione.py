@@ -101,6 +101,21 @@ def classifica(da, oggetto, nuovo):
     return "altro"
 
 
+def vendite(cartella):
+    """30/12/2026: gli avvisi di vendita dei libri (eBay, Amazon) che Andrea inoltra li tratta vendite_mail.py nel repo privato.
+    Qui si saltano: hanno i dati dell'acquirente e il loro «annulla iscrizione» sembrerebbe una richiesta privacy.
+    Restituisce (funzione che li riconosce, indirizzi di casa che non vanno mai in non_contattare)."""
+    try:
+        import importlib.util
+        sp = importlib.util.spec_from_file_location("vendite_mail", os.path.join(cartella, "rubriche/agente_usati/vendite_mail.py"))
+        v = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(v)
+        return v.e_vendita, set(v.CASELLE)
+    except Exception as e:
+        print(f"riconoscitore vendite non disponibile ({type(e).__name__})")
+        return (lambda *a: False), set()
+
+
 def carica(percorso, vuoto):
     try:
         return json.load(open(percorso))
@@ -151,6 +166,8 @@ def main(cartella, secco):
         print("ERRORE: manca il segreto REDAZIONE_SMTP_PASSWORD")
         return 2
     os.chdir(cartella)
+    e_vendita, di_casa = vendite(".")
+    saltati = 0
     f_stato = "posta/redazione/stato.json"
     stato = carica(f_stato, {})
     ora = datetime.datetime.now(datetime.timezone.utc)
@@ -182,6 +199,9 @@ def main(cartella, secco):
         nome, da = email.utils.parseaddr(dec(msg.get("From")))
         _, rispondi = email.utils.parseaddr(dec(msg.get("Reply-To") or ""))
         oggetto = dec(msg.get("Subject"))
+        if e_vendita(da, oggetto, testo_di(msg)):
+            saltati += 1
+            continue
         nuovo = solo_nuovo(testo_di(msg))
         t = classifica(da, oggetto, nuovo)
         conta[t] += 1
@@ -197,6 +217,7 @@ def main(cartella, secco):
                               "allegati": [dec(x.get_filename())[:150] for x in msg.walk() if x.get_filename()]})
     altre = altre_cartelle(m, ora)
     m.logout()
+    print(f"avvisi di vendita lasciati al loro motore: {saltati}")
     print("classificati: " + ", ".join(f"{k} {v}" for k, v in conta.items()))
     if secco:
         print("A SECCO: nulla scritto, segnalibro fermo")
@@ -211,7 +232,7 @@ def main(cartella, secco):
     for n in nuovi:
         if n["tipo"] != "privacy":
             continue
-        for ind in {n["da"], n["rispondi_a"]} - {""} - NOSTRI:
+        for ind in {n["da"], n["rispondi_a"]} - {""} - NOSTRI - di_casa:
             if ind not in presenti:
                 nc["indirizzi"].append({"email": ind, "dal": ora.strftime("%Y-%m-%d %H:%M UTC"), "motivo": "richiesta privacy via redazione@",
                                         "uid": n["uid"]})
