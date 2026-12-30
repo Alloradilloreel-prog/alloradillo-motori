@@ -15,6 +15,10 @@ on:
         description: "1 = guarda e scrive, non cambia niente"
         required: false
         default: "0"
+      forza:
+        description: "1 = con ids, cerca comunque una foto nuova"
+        required: false
+        default: "0"
 permissions: {}
 concurrency: { group: guardia-foto, cancel-in-progress: false }
 jobs:
@@ -39,9 +43,10 @@ jobs:
           AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
           IDS: ${{ inputs.ids }}
           PROVA: ${{ inputs.prova }}
+          FORZA: ${{ inputs.forza }}
         run: |
           set +e
-          arg=(--ids "${IDS//[^0-9,]/}"); [ "$PROVA" = "1" ] && arg+=(--prova)
+          arg=(--ids "${IDS//[^0-9,]/}"); [ "$PROVA" = "1" ] && arg+=(--prova); [ "$FORZA" = "1" ] && arg+=(--forza)
           timeout 50m python -u regole_comuni/guardia_foto.py "${arg[@]}" > /tmp/registro.txt 2>&1; esito=$?
           echo "esito: $esito"; exit $esito
       - name: Facebook rilegge i link cambiati
