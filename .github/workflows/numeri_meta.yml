@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       controllo:
-        description: "giorni da controllare (doppi, anteprime, commenti) al posto dei numeri; vuoto = numeri"
+        description: "giorni da controllare (doppi, anteprime, commenti) al posto dei numeri; «reel» = i reel uno per uno; vuoto = numeri"
         required: false
         default: ""
 permissions:
@@ -37,7 +37,8 @@ jobs:
         run: |
           set +e
           cd ag
-          if [[ "$CONTROLLO" =~ ^[0-9]+$ ]]; then python3 regia/numeri/controllo_social.py "$CONTROLLO" > /tmp/registro.txt 2>&1
+          if [ "$CONTROLLO" = "reel" ]; then python3 regia/numeri/reel_uno_per_uno.py > /tmp/registro.txt 2>&1
+          elif [[ "$CONTROLLO" =~ ^[0-9]+$ ]]; then python3 regia/numeri/controllo_social.py "$CONTROLLO" > /tmp/registro.txt 2>&1
           else python3 regia/numeri/raccogli_meta.py > /tmp/registro.txt 2>&1; fi
           esito=$?
           git config user.name "numeri-bot"; git config user.email "numeri-bot@users.noreply.github.com"
