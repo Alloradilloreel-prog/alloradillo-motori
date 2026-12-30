@@ -84,13 +84,13 @@ jobs:
       if: ${{ !inputs.prova && steps.oggi.outputs.n != '' }}
       run: python genera_sfide.py --uscita out
       shell: bash /tmp/esegui.sh {0}
-    - name: Pubblica su Facebook (19:00 Roma)
+    - name: Pubblica su Facebook (20:00 Roma)
       if: ${{ !inputs.prova && steps.oggi.outputs.n != '' }}
       env:
         FB_TOKEN: ${{ secrets.FB_TOKEN }}
       run: |
         PAGINE=$(python -c "import json;print(' '.join(json.load(open('out/info.json'))['pagine']))")
-        python pubblica_fb.py out/reel.mp4 out/didascalie.json $PAGINE --alle 19:00
+        python pubblica_fb.py out/reel.mp4 out/didascalie.json $PAGINE --alle 20:00
         python genera_sfide.py registra --info out/info.json
       shell: bash /tmp/esegui.sh {0}
     - uses: actions/upload-artifact@v4
@@ -98,7 +98,7 @@ jobs:
       with:
         name: reel-sfida
         path: out/
-    - name: In coda per Instagram (oggi alle 19:00)
+    - name: In coda per Instagram (oggi alle 20:00)
       if: ${{ !inputs.prova && steps.oggi.outputs.n != '' }}
       run: python ig_reel.py metti --run "${{ github.run_id }}" --artifact reel-sfida --tipo sfida
       shell: bash /tmp/esegui.sh {0}
