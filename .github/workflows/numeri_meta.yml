@@ -7,7 +7,12 @@ on:
   push:
     paths:
       - sveglia/numeri_meta.txt
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      controllo:
+        description: "giorni da controllare (doppi, anteprime, commenti) al posto dei numeri; vuoto = numeri"
+        required: false
+        default: ""
 permissions:
   contents: read
 concurrency: { group: numeri-meta, cancel-in-progress: false }
@@ -28,10 +33,12 @@ jobs:
         env:
           AGENTI_TOKEN: ${{ secrets.AGENTI_TOKEN }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          CONTROLLO: ${{ inputs.controllo }}
         run: |
           set +e
           cd ag
-          python3 regia/numeri/raccogli_meta.py > /tmp/registro.txt 2>&1
+          if [[ "$CONTROLLO" =~ ^[0-9]+$ ]]; then python3 regia/numeri/controllo_social.py "$CONTROLLO" > /tmp/registro.txt 2>&1
+          else python3 regia/numeri/raccogli_meta.py > /tmp/registro.txt 2>&1; fi
           esito=$?
           git config user.name "numeri-bot"; git config user.email "numeri-bot@users.noreply.github.com"
           git add regia/numeri >> /tmp/registro.txt 2>&1
