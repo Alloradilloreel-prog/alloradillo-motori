@@ -1,0 +1,84 @@
+name: Uscite puntuali (reel e prodotti del calendario, al minuto)
+# 30/12/2026, Andrea 23:18. I reel del calendario uscivano fino a 57 minuti dopo l'ora prevista. Questo giro arriva prima e aspetta.
+# Codice e dati nel repo privato reel-alloradillo (pubblica_diffusione.py puntuale); qui solo l'esito.
+'on':
+  schedule:
+  - cron: "4,34 7-20 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency: { group: uscite-puntuali, cancel-in-progress: false }   # mai «stato-repo»: aspettando fermerebbe gli altri
+env:
+  REPO_DATI: Alloradilloreel-prog/reel-alloradillo
+  DATI_TOKEN: ${{ secrets.REEL_TOKEN }}
+  NOME_GIRO: uscite_puntuali
+jobs:
+  interruttore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      attivo: ${{ steps.i.outputs.attivo }}
+    steps:
+    - id: i
+      env:
+        T: ${{ secrets.REEL_TOKEN }}
+      run: |
+        if [ -z "$T" ]; then echo "attivo=no" >> $GITHUB_OUTPUT; echo "manca REEL_TOKEN"; exit 0; fi
+        v=$(curl -sf -H "Authorization: Bearer $T" -H "Accept: application/vnd.github.raw" https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/motori_attivo.txt | tr -d '[:space:]' || true)
+        if [ "$v" = "si" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then echo "attivo=si" >> $GITHUB_OUTPUT; else echo "attivo=no" >> $GITHUB_OUTPUT; fi
+        echo "interruttore: ${v:-assente}"
+  esci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    needs:
+    - interruttore
+    if: needs.interruttore.outputs.attivo == 'si'
+    steps:
+    - name: Registro privato (nel pubblico solo l'esito)
+      run: |
+        cat > /tmp/esegui.sh <<'FINE'
+        bash --noprofile --norc -eo pipefail "$1" >> /tmp/registro.txt 2>&1; rc=$?
+        echo "esito: $rc"; exit $rc
+        FINE
+        touch /tmp/registro.txt
+    - uses: actions/checkout@v4
+      with:
+        repository: Alloradilloreel-prog/reel-alloradillo
+        token: ${{ secrets.REEL_TOKEN }}
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Aspetta l'ora giusta e pubblica
+      env:
+        FB_TOKEN: ${{ secrets.FB_TOKEN }}
+        IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      run: |
+        git config user.name "reel-bot"
+        git config user.email "reel-bot@users.noreply.github.com"
+        python -u pubblica_diffusione.py puntuale
+      shell: bash /tmp/esegui.sh {0}
+    - name: Salva il registro
+      if: always()
+      run: |
+        git add diffusione/registro.txt
+        git diff --cached --quiet && exit 0
+        git commit -m "Uscite puntuali: $(date +%F_%H%M)"
+        for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      shell: bash /tmp/esegui.sh {0}
+    - name: Salva il registro nel repo privato
+      if: always()
+      run: |
+        python3 - "$NOME_GIRO" <<'FINE'
+        import base64, datetime, json, os, sys, urllib.request
+        ora = datetime.datetime.utcnow().strftime('%Y-%m-%d_%H%M%S')
+        dati = open('/tmp/registro.txt', 'rb').read()[-900000:] if os.path.exists('/tmp/registro.txt') else b''
+        if not dati: sys.exit(0)
+        p = f'registri_motori/{ora[:7]}/{ora}_{sys.argv[1]}.txt'
+        req = urllib.request.Request(f'https://api.github.com/repos/Alloradilloreel-prog/reel-alloradillo/contents/{p}', method='PUT',
+          data=json.dumps({'message': f'[auto] registro motori {sys.argv[1]} {ora}', 'content': base64.b64encode(dati).decode()}).encode(),
+          headers={'Authorization': 'Bearer ' + os.environ['DATI_TOKEN'], 'Accept': 'application/vnd.github+json'})
+        try:
+          urllib.request.urlopen(req, timeout=60); print('registro salvato nel repo privato')
+        except Exception as e:
+          print('registro non salvato:', type(e).__name__)
+        FINE

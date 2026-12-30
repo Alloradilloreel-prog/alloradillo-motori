@@ -95,6 +95,7 @@ jobs:
         FB_TOKEN: ${{ secrets.FB_TOKEN }}
         IG_TOKEN: ${{ secrets.IG_TOKEN }}
         FB_INSIGHTS_TOKEN: ${{ secrets.FB_INSIGHTS_TOKEN }}
+        RISERVA_MIN: ${{ github.event_name == 'schedule' && '100' || '0' }}   # le uscite le fa uscite_puntuali.yml all'ora giusta; qui solo quelle rimaste indietro
       run: |
         P=""; [ "${{ inputs.prova }}" = "true" ] && P="--prova"
         case "${{ github.event.schedule }}" in
