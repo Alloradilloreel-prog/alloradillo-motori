@@ -248,6 +248,45 @@
      "Il costo finito"
     ]
    ]
+  },
+  {
+   "id": "confine-belgio",
+   "tipo": "frase",
+   "sezione": "curiosita",
+   "dal": "2026-12-31",
+   "articolo": 33430,
+   "link": "https://www.alloradillo.com/contadino-sposta-confine-belgio-francia/",
+   "titolo": "Il contadino che ha spostato il confine del Belgio: la storia vera",
+   "descrizione": "Nel 2021 una pietra di confine del 1819 risulta spostata di 2,29 metri e il Belgio è più grande. Il mondo dà la colpa a un contadino col trattore, ma sul posto la storia è un'altra. Il racconto con le fonti e il video.",
+   "sopra": "Una pietra del 1819 spostata di 2,29 metri",
+   "grande": "E il Belgio è più grande.",
+   "sotto": "Il mondo ha dato la colpa a un contadino col trattore. Ma sul posto la storia era un'altra."
+  },
+  {
+   "id": "urlo-scritta",
+   "tipo": "frase",
+   "sezione": "arte",
+   "dal": "2027-01-01",
+   "articolo": 26587,
+   "link": "https://www.alloradillo.com/urlo-munch-quante-versioni/",
+   "titolo": "L'urlo di Munch: la frase a matita nascosta nel quadro",
+   "descrizione": "«Può essere stato dipinto solo da un pazzo»: è scritto a matita sull'Urlo di Munch del 1893. Per decenni si è pensato allo sfregio di un visitatore. Che cosa c'è scritto, chi è stato, quante versioni esistono. Con il video.",
+   "sopra": "«Può essere stato dipinto solo da un pazzo»",
+   "grande": "È scritto sull'Urlo di Munch.",
+   "sotto": "A matita, in alto a sinistra. Per decenni hanno incolpato un visitatore. Nel 2021 il museo ha scoperto chi è stato."
+  },
+  {
+   "id": "svizzera-liechtenstein",
+   "tipo": "frase",
+   "sezione": "curiosita",
+   "dal": "2027-01-02",
+   "articolo": 31291,
+   "link": "https://www.alloradillo.com/svizzera-invade-liechtenstein-per-sbaglio/",
+   "titolo": "Quando la Svizzera invase per sbaglio il Liechtenstein",
+   "descrizione": "Primo marzo 2007: 170 soldati svizzeri sbagliano strada di notte, sotto la pioggia, ed entrano nel Liechtenstein per più di un chilometro e mezzo. A Vaduz nessuno se ne accorge. Una storia vera, e non era la prima volta.",
+   "sopra": "1° marzo 2007, notte, pioggia. 170 soldati sbagliano strada.",
+   "grande": "E invadono il Liechtenstein.",
+   "sotto": "La Svizzera chiede scusa. A Vaduz non se n'era accorto nessuno."
   }
  ]
 }
