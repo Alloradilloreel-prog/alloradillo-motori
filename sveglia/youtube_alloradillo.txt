@@ -36,3 +36,4 @@
 2026-12-31 07:48 Agente YouTube: verifica dei tre video
 2026-12-31 10:51 Fabbrica lunghi: Una domenica del 1973
 2026-12-31 11:08 Fabbrica lunghi: Una domenica del 1973, stato corretto
+2026-12-31 11:12 Fabbrica lunghi: verifica del lungo
