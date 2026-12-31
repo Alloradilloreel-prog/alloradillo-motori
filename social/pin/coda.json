@@ -287,6 +287,83 @@
    "sopra": "1° marzo 2007, notte, pioggia. 170 soldati sbagliano strada.",
    "grande": "E invadono il Liechtenstein.",
    "sotto": "La Svizzera chiede scusa. A Vaduz non se n'era accorto nessuno."
+  },
+  {
+   "id": "perla-tronie",
+   "tipo": "frase",
+   "sezione": "arte",
+   "dal": "2027-01-08",
+   "articolo": 8037,
+   "link": "https://www.alloradillo.com/la-ragazza-con-lorecchino-di-perla/",
+   "titolo": "La ragazza con l'orecchino di perla di Vermeer: non è un ritratto",
+   "descrizione": "Uno dei quadri più celebri del mondo non è un ritratto ma una tronie: un volto di fantasia, dipinto da Vermeer intorno al 1665. Che cosa si sa del quadro, il romanzo di Tracy Chevalier, il film e un video su un altro Vermeer con un segreto.",
+   "sopra": "Vermeer, La ragazza con l'orecchino di perla",
+   "grande": "Non è un ritratto.",
+   "sotto": "È una «tronie»: un volto di fantasia, dipinto da Vermeer intorno al 1665. Griet, la domestica del romanzo e del film, l'ha inventata Tracy Chevalier nel 1999."
+  },
+  {
+   "id": "seduzioni",
+   "tipo": "poesia",
+   "sezione": "poesie",
+   "dal": "2027-01-09",
+   "articolo": 32426,
+   "link": "https://www.alloradillo.com/amalia-guglielminetti-le-seduzioni-analisi/",
+   "titolo": "Poesia di Amalia Guglielminetti: Le seduzioni, testo e significato",
+   "descrizione": "«Io vado attenta, perchè vado sola»: una donna del 1909 che gode di tutto senza aspettare doni da nessuno. Il testo della poesia di Amalia Guglielminetti, il significato e la vita dell'autrice torinese.",
+   "versi": [
+    "Colei che ha gli occhi aperti ad ogni luce",
+    "e comprende ogni grazia di parola",
+    "vive di tutto ciò che la seduce.",
+    "",
+    "Io vado attenta, perchè vado sola,",
+    "e il mio sogno che sa goder di tutto,",
+    "se sono un poco triste mi consola.",
+    "",
+    "In succo io ho spremuto ogni buon frutto,",
+    "ma non mi volli sazïare e ancora",
+    "nessun mio desiderio andò distrutto.",
+    "",
+    "Perciò, pronta al fervor, l'anima adora",
+    "per la sua gioia, senza attender doni,",
+    "e, come un razzo in ciel notturno, ogni ora",
+    "",
+    "mi sboccia un riso di seduzïoni."
+   ],
+   "autore": "Amalia Guglielminetti",
+   "opera": "da Le seduzioni, 1909"
+  },
+  {
+   "id": "boomerang",
+   "tipo": "lista",
+   "sezione": "curiosita",
+   "dal": "2027-01-10",
+   "articolo": 31527,
+   "link": "https://www.alloradillo.com/parole-boomerang-italiano-casino-graffiti-magazzino/",
+   "titolo": "Parole boomerang: 5 parole che hanno viaggiato e sono tornate cambiate",
+   "descrizione": "Il casinò era una casetta, il magazine viene da magazzino, l'albicocca ha ancora l'articolo arabo davanti. Cinque parole che hanno passato mari e frontiere e sono tornate cambiate: origine e storia.",
+   "grande": "5 parole partite e tornate cambiate",
+   "righe": [
+    [
+     "Casinò",
+     "era una casetta di campagna o di caccia"
+    ],
+    [
+     "Graffiti",
+     "erano le scritte graffiate sui muri antichi, a Pompei"
+    ],
+    [
+     "Magazine",
+     "era un magazzino: un deposito di notizie"
+    ],
+    [
+     "Albicocca",
+     "era il frutto precoce, che matura prima delle pesche"
+    ],
+    [
+     "Fondaco",
+     "era la locanda che accoglie tutti, in greco"
+    ]
+   ]
   }
  ]
 }
