@@ -1,0 +1,37 @@
+{
+ "pagina": "https://www.alloradillo.com/velickovic-experience-rat-ratto-cavia/?v=3112b",
+ "telefono": {
+  "stato": 200,
+  "titolo": "Il ratto di Veličković, la cavia che ci sopravviverà",
+  "errori_js": [
+   "undefined",
+   "undefined",
+   "undefined",
+   "undefined",
+   "undefined",
+   "Error"
+  ],
+  "cookie": "rifiutati",
+  "scorre_di_lato": 0,
+  "immagini_rotte": [],
+  "pulsanti": [],
+  "altezza": 15835
+ },
+ "computer": {
+  "stato": 200,
+  "titolo": "Il ratto di Veličković, la cavia che ci sopravviverà",
+  "errori_js": [
+   "undefined",
+   "undefined",
+   "undefined",
+   "undefined",
+   "undefined",
+   "Error"
+  ],
+  "cookie": "rifiutati",
+  "scorre_di_lato": -15,
+  "immagini_rotte": [],
+  "pulsanti": [],
+  "altezza": 9299
+ }
+}
