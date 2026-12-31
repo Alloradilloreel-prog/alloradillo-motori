@@ -1,6 +1,16 @@
 {
  "pin": [
   {
+   "id": "parola-31413",
+   "sezione": "parole",
+   "dal": "2027-01-18",
+   "articolo": 31413,
+   "link": "https://www.alloradillo.com/zucchero-significato-e-origine/",
+   "titolo": "Zucchero: significato e origine della parola",
+   "descrizione": "Zucchero: Sostanza dolce in cristalli che si ricava dalla canna o dalla barbabietola; in chimica, il nome comune del saccarosio. Origine: Dall'arabo sukkar, parola di origine indiana (sanscrito śarkarā). In italiano dal: Trecento. Etimologia e storia della parola su Alloradillo.",
+   "immagine": "https://raw.githubusercontent.com/Alloradilloreel-prog/alloradillo-motori/main/social/pin/img/parola-31413.jpg"
+  },
+  {
    "id": "parola-29783",
    "sezione": "parole",
    "dal": "2027-01-17",
@@ -211,6 +221,16 @@
    "immagine": "https://raw.githubusercontent.com/Alloradilloreel-prog/alloradillo-motori/main/social/pin/img/shakespeare.jpg"
   },
   {
+   "id": "svizzera-liechtenstein",
+   "sezione": "curiosita",
+   "dal": "2027-01-02",
+   "articolo": 31291,
+   "link": "https://www.alloradillo.com/svizzera-invade-liechtenstein-per-sbaglio/",
+   "titolo": "Quando la Svizzera invase per sbaglio il Liechtenstein",
+   "descrizione": "Primo marzo 2007: 170 soldati svizzeri sbagliano strada di notte, sotto la pioggia, ed entrano nel Liechtenstein per più di un chilometro e mezzo. A Vaduz nessuno se ne accorge. Una storia vera, e non era la prima volta.",
+   "immagine": "https://raw.githubusercontent.com/Alloradilloreel-prog/alloradillo-motori/main/social/pin/img/svizzera-liechtenstein.jpg"
+  },
+  {
    "id": "parola-31158",
    "sezione": "parole",
    "dal": "2027-01-02",
@@ -219,6 +239,16 @@
    "titolo": "Baldacchino: significato e origine della parola",
    "descrizione": "Baldacchino: Drappo sostenuto da aste o da un telaio, sopra troni, altari, letti; anche la struttura fissa che lo imita. Origine: Da Baldacco, antico nome toscano di Baghdad: in origine indicava una ricca stoffa di seta di quella città. In italiano dal: Trecento. Etimologia e storia della parola su Alloradillo.",
    "immagine": "https://raw.githubusercontent.com/Alloradilloreel-prog/alloradillo-motori/main/social/pin/img/parola-31158.jpg"
+  },
+  {
+   "id": "urlo-scritta",
+   "sezione": "arte",
+   "dal": "2027-01-01",
+   "articolo": 26587,
+   "link": "https://www.alloradillo.com/urlo-munch-quante-versioni/",
+   "titolo": "L'urlo di Munch: la frase a matita nascosta nel quadro",
+   "descrizione": "«Può essere stato dipinto solo da un pazzo»: è scritto a matita sull'Urlo di Munch del 1893. Per decenni si è pensato allo sfregio di un visitatore. Che cosa c'è scritto, chi è stato, quante versioni esistono. Con il video.",
+   "immagine": "https://raw.githubusercontent.com/Alloradilloreel-prog/alloradillo-motori/main/social/pin/img/urlo-scritta.jpg"
   },
   {
    "id": "parola-31161",
@@ -239,6 +269,16 @@
    "titolo": "7 audiolibri in italiano da ascoltare, dal più breve al più lungo",
    "descrizione": "Sette grandi libri letti da attori e scrittori: Neruda in cinquanta minuti, Dostoevskij in due ore, Elsa Morante in sedici. Audiolibri in italiano da scegliere in base al tempo che avete.",
    "immagine": "https://raw.githubusercontent.com/Alloradilloreel-prog/alloradillo-motori/main/social/pin/img/audiolibri.jpg"
+  },
+  {
+   "id": "confine-belgio",
+   "sezione": "curiosita",
+   "dal": "2026-12-31",
+   "articolo": 33430,
+   "link": "https://www.alloradillo.com/contadino-sposta-confine-belgio-francia/",
+   "titolo": "Il contadino che ha spostato il confine del Belgio: la storia vera",
+   "descrizione": "Nel 2021 una pietra di confine del 1819 risulta spostata di 2,29 metri e il Belgio è più grande. Il mondo dà la colpa a un contadino col trattore, ma sul posto la storia è un'altra. Il racconto con le fonti e il video.",
+   "immagine": "https://raw.githubusercontent.com/Alloradilloreel-prog/alloradillo-motori/main/social/pin/img/confine-belgio.jpg"
   },
   {
    "id": "parola-31164",
