@@ -48,3 +48,4 @@
 2027-01-02 03:54 Fabbrica lunghi: perche' proprio la Gioconda, esce il 2/1 alle 16:15
 2027-01-02 03:58 Fabbrica lunghi: verifica del lungo
 2027-01-02 07:01 Agente YouTube: Baarle in inglese, Cheval, Befana del vigile
+2027-01-02 07:01:56 Agente YouTube: tre Short in coda
